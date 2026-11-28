@@ -82,9 +82,9 @@ export default function Settings() {
           href="/settings/training"
           aria-labelledby="training-link-title"
           aria-describedby="training-summary"
-          className="flex min-h-24 items-center gap-3 rounded-2xl bg-[#dce5d4] px-4 py-4 text-[#171917] hover:bg-[#dce5d4]/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground sm:px-5 dark:bg-[#252b23] dark:text-[#f5f5f0] dark:hover:bg-[#252b23]/75"
+          className="gym-row gym-row-link gym-pressable flex min-h-24 items-center gap-3 px-4 py-4 text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground sm:px-5"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#171917]/10 dark:bg-[#f5f5f0]/10">
+          <span className="gym-icon-tile grid size-10 shrink-0 place-items-center rounded-full">
             <Dumbbell aria-hidden="true" className="size-5" />
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -93,7 +93,7 @@ export default function Settings() {
             </span>
             <span
               id="training-summary"
-              className="flex flex-wrap gap-x-3 text-sm text-[#455241] tabular-nums dark:text-[#a8b49e]"
+              className="flex flex-wrap gap-x-3 text-sm text-muted-foreground tabular-nums"
             >
               <span>
                 <strong className="font-semibold">{sets.toLocaleString()}</strong> {sets === 1 ? "set" : "sets"}
@@ -103,7 +103,7 @@ export default function Settings() {
               </span>
             </span>
           </div>
-          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#455241] dark:text-[#a8b49e]" />
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </AppLink>
         <div className="divide-y divide-border">
           {links.map(({ href, title, icon: Icon, detail, detailId }) => (
