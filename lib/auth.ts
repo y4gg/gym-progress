@@ -28,7 +28,7 @@ export const auth = betterAuth({
           discoveryUrl:
             "https://account.y4.gg/.well-known/openid-configuration",
           requireIdTokenVerification: true,
-          clientId: process.env.Y4_OIDC_CLIENT_ID ?? "y4_live_893833ce03",
+          clientId: process.env.Y4_OIDC_CLIENT_ID as string,
           clientSecret: process.env.Y4_OIDC_CLIENT_SECRET as string,
           tokenEndpointAuth: { method: "client_secret_basic" },
           scopes: ["openid", "profile", "email"],
