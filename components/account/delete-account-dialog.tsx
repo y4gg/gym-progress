@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { authClient } from "@/lib/auth-client";
 import { useStore } from "@/lib/store";
+import { markSignedOut } from "@/lib/auth-redirect";
 
 export function DeleteAccountDialog({ disabled }: { disabled?: boolean }) {
   const router = useRouter();
@@ -51,9 +52,10 @@ export function DeleteAccountDialog({ disabled }: { disabled?: boolean }) {
       }
 
       clearData();
+      markSignedOut();
       toast.success("Account deleted.");
       setOpen(false);
-      router.push("/login");
+      router.push("/");
       router.refresh();
     } catch {
       const message = "Account could not be deleted.";
@@ -78,7 +80,7 @@ export function DeleteAccountDialog({ disabled }: { disabled?: boolean }) {
           className="text-destructive hover:text-destructive"
           disabled={disabled}
           icon={<Trash2 />}
-          variant="destructive"
+          variant="ghost"
         >
           Delete my account &amp; data
         </AccountActionButton>

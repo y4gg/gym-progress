@@ -24,7 +24,7 @@ export function AccountActionButton({
   return (
     <Button
       className={cn(
-        "h-14 w-full justify-start gap-3 px-4 text-base",
+        "h-16 w-full justify-start gap-3 rounded-none border-0 px-4 text-base shadow-none",
         className,
       )}
       type={type}

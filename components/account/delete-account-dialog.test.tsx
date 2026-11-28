@@ -69,7 +69,7 @@ test("recent Y4 sessions can delete their account", async () => {
     callbackURL: "/login",
   });
   expect(clearData).toHaveBeenCalledTimes(1);
-  expect(push).toHaveBeenCalledWith("/login");
+  expect(push).toHaveBeenCalledWith("/");
 });
 
 test("expired sign-ins explain reauthentication and preserve local workouts", async () => {

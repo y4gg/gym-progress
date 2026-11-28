@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { consumeSignedOutMarker } from "@/lib/auth-redirect";
 
 export function AuthForm() {
   const [isPending, setIsPending] = useState(false);
@@ -30,7 +31,8 @@ export function AuthForm() {
   useEffect(() => {
     if (hasStartedRef.current) return;
     hasStartedRef.current = true;
-    const silent = !window.location.search.includes("error=");
+    const silent =
+      !window.location.search.includes("error=") && !consumeSignedOutMarker();
     const timer = window.setTimeout(() => {
       void continueWithY4({ silent });
     }, 0);
