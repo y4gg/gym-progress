@@ -71,7 +71,7 @@ export default function Settings() {
       title: "Account",
       icon: UserRound,
       detailId: "account-summary",
-      detail: "Email, password and passkeys",
+      detail: "Managed by Y4 Account",
     });
   }
 

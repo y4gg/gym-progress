@@ -19,8 +19,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { useStore } from "@/lib/store";
 
@@ -28,7 +26,6 @@ export function DeleteAccountDialog({ disabled }: { disabled?: boolean }) {
   const router = useRouter();
   const clearData = useStore((state) => state.clearData);
   const [open, setOpen] = useState(false);
-  const [password, setPassword] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,14 +37,13 @@ export function DeleteAccountDialog({ disabled }: { disabled?: boolean }) {
 
     try {
       const result = await authClient.deleteUser({
-        password: password || undefined,
         callbackURL: "/login",
       });
 
       if (result.error) {
         const message =
           result.error.code === "SESSION_EXPIRED"
-            ? "Sign in again before deleting your account, or enter your current password."
+            ? "Sign in again before deleting your account."
             : getAuthErrorMessage(result.error);
         setError(message);
         toast.error(message);
@@ -74,7 +70,6 @@ export function DeleteAccountDialog({ disabled }: { disabled?: boolean }) {
       onOpenChange={(nextOpen) => {
         if (isPending) return;
         setOpen(nextOpen);
-        setPassword("");
         setError(null);
       }}
     >
@@ -102,23 +97,8 @@ export function DeleteAccountDialog({ disabled }: { disabled?: boolean }) {
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={handleSubmit}>
-          <div>
-            <Label htmlFor="delete-password" className="sr-only">
-              Password (optional with a recent sign-in)
-            </Label>
-            <Input
-              autoComplete="current-password"
-              className="h-16 px-5 text-center text-xl font-semibold"
-              id="delete-password"
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Password (if you have one)"
-              type="password"
-              value={password}
-            />
-          </div>
           <p className="text-sm text-muted-foreground">
-            You can leave the password blank if you signed in recently,
-            including with Google or a passkey.
+            Y4 Account confirms your identity for account security.
           </p>
           {error ? (
             <p className="text-sm text-destructive" role="alert">

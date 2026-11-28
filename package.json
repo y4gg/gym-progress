@@ -9,15 +9,14 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
-    "test:account": "bun test components/account/change-password-dialog.test.tsx && bun test 'app/(account)/account/actions.test.ts'",
-    "test:auth": "bun test 'app/(account)/auth-form.test.tsx' && bun test lib/magic-link.test.ts",
+    "test:account": "bun test components/account/delete-account-dialog.test.tsx",
+    "test:auth": "bun test \"app/(account)/auth-form.test.tsx\"",
     "test:exercise": "bun test components/screens/exercise.test.tsx && bun test components/screens/exercise-logs.test.tsx && bun test lib/exercise-history.test.ts",
     "test:launchpad": "bun test components/use-launchpad-gestures.test.tsx",
     "test:pwa": "bun test components/pwa-onboarding.test.tsx",
     "test:offline": "node --test scripts/service-worker.test.mjs && bun test lib/sync.test.ts"
   },
   "dependencies": {
-    "@better-auth/passkey": "^1.7.25",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",

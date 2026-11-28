@@ -23,6 +23,7 @@ RUN --mount=type=cache,id=gym-progress-next,target=/app/.next/cache,sharing=lock
     RESEND_API_KEY=re_build_placeholder \
     BETTER_AUTH_SECRET=docker-build-only-placeholder-secret \
     BETTER_AUTH_URL=http://localhost:3000 \
+    Y4_OIDC_CLIENT_SECRET=build-only-placeholder-secret \
     bun run build
 # Bundle the migration CLI so it needs no additional runtime dependencies.
 RUN bun build scripts/migrate.mjs --target=bun --outfile=runtime/migrate.mjs

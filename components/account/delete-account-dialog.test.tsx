@@ -57,7 +57,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test("recent passwordless sign-ins can delete their account without a password", async () => {
+test("recent Y4 sessions can delete their account", async () => {
   const view = render(<DeleteAccountDialog />);
   fireEvent.click(
     view.getByRole("button", { name: "Delete my account & data" }),
@@ -66,7 +66,6 @@ test("recent passwordless sign-ins can delete their account without a password",
     fireEvent.click(view.getByRole("button", { name: "Delete" })),
   );
   expect(deleteUser).toHaveBeenCalledWith({
-    password: undefined,
     callbackURL: "/login",
   });
   expect(clearData).toHaveBeenCalledTimes(1);
@@ -89,16 +88,10 @@ test("expired sign-ins explain reauthentication and preserve local workouts", as
   expect(push).not.toHaveBeenCalled();
 });
 
-test("cancel never deletes the account even with a filled password", async () => {
+test("cancel never deletes the account", async () => {
   const view = render(<DeleteAccountDialog />);
   fireEvent.click(
     view.getByRole("button", { name: "Delete my account & data" }),
-  );
-  fireEvent.change(
-    view.getByLabelText("Password (optional with a recent sign-in)"),
-    {
-      target: { value: "password123" },
-    },
   );
   const cancel = view.getByRole("button", { name: "Cancel" });
   expect(cancel.getAttribute("type")).toBe("button");
