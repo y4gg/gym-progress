@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-type PendingAction = "email" | "google" | "passkey" | null;
+type PendingAction = "email" | "google" | "y4" | "passkey" | null;
 
 function getDisplayName(email: string) {
   const fallback = "Gym Ladder User";
@@ -52,12 +52,14 @@ function AlternativeSignInMethods({
   email,
   pendingAction,
   onGoogleSignIn,
+  onY4SignIn,
   onPasskeySignIn,
 }: {
   mode: "login" | "register";
   email: string;
   pendingAction: PendingAction;
   onGoogleSignIn: () => void;
+  onY4SignIn: () => void;
   onPasskeySignIn: () => void;
 }) {
   const isRegister = mode === "register";
@@ -87,6 +89,17 @@ function AlternativeSignInMethods({
               G
             </span>
             {pendingAction === "google" ? "Waiting" : "Sign in with Google"}
+          </AuthButton>
+          <AuthButton
+            disabled={isPending}
+            onClick={onY4SignIn}
+            type="button"
+            variant="outline"
+          >
+            <span className="text-lg font-semibold" aria-hidden="true">
+              Y4
+            </span>
+            {pendingAction === "y4" ? "Waiting" : "Sign in with Y4 Account"}
           </AuthButton>
           <AuthButton
             disabled={isPending}
@@ -230,6 +243,30 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       }
     } catch {
       const message = "Google sign-in failed.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setPendingAction(null);
+    }
+  }
+
+  async function handleY4SignIn() {
+    setError(null);
+    setPendingAction("y4");
+
+    try {
+      const result = await authClient.signIn.social({
+        provider: "y4",
+        callbackURL: new URL("/", window.location.origin).toString(),
+      });
+
+      if (result.error) {
+        const message = result.error.message ?? "Y4 sign-in failed.";
+        setError(message);
+        toast.error(message);
+      }
+    } catch {
+      const message = "Y4 sign-in failed.";
       setError(message);
       toast.error(message);
     } finally {
@@ -393,6 +430,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           email={email}
           pendingAction={pendingAction}
           onGoogleSignIn={handleGoogleSignIn}
+          onY4SignIn={handleY4SignIn}
           onPasskeySignIn={handlePasskeySignIn}
         />
       </div>

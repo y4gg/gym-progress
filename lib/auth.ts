@@ -6,6 +6,13 @@ import { startEmailVerificationResendCooldown } from "@/lib/email-verification-r
 import { renderAppActionEmail, sendEmail } from "./email";
 import { passkey } from "@better-auth/passkey";
 import { magicLinkAuth, redirectPasswordlessSignIn } from "@/lib/magic-link";
+import { genericOAuth } from "better-auth/plugins/generic-oauth";
+
+const y4OidcCallbackURL =
+  process.env.Y4_OIDC_CALLBACK_URL ??
+  process.env.Y4_OIDC_REDIRECT_URI ??
+  undefined;
+const y4OidcClientSecret = process.env.Y4_OIDC_CLIENT_SECRET;
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -64,5 +71,30 @@ export const auth = betterAuth({
     },
   },
   hooks: { before: redirectPasswordlessSignIn },
-  plugins: [passkey(), magicLinkAuth],
+  plugins: [
+    passkey(),
+    magicLinkAuth,
+    ...(y4OidcClientSecret
+      ? [
+          genericOAuth({
+            config: [
+              {
+                providerId: "y4",
+                name: "Y4 Account",
+                discoveryUrl:
+                  "https://account.y4.gg/.well-known/openid-configuration",
+                requireIdTokenVerification: true,
+                clientId:
+                  process.env.Y4_OIDC_CLIENT_ID ?? "y4_live_893833ce03",
+                clientSecret: y4OidcClientSecret,
+                tokenEndpointAuth: { method: "client_secret_basic" },
+                scopes: ["openid", "profile", "email"],
+                pkce: true,
+                redirectURI: y4OidcCallbackURL,
+              },
+            ],
+          }),
+        ]
+      : []),
+  ],
 });

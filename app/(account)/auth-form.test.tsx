@@ -95,10 +95,13 @@ test("social-only password sign-in redirects to magic-link sign-in with the emai
   expect(refresh).not.toHaveBeenCalled();
 });
 
-test("login offers Google, passkey, and magic-link sign-in", () => {
+test("login offers Google, Y4, passkey, and magic-link sign-in", () => {
   const view = render(<AuthForm mode="login" />);
   expect(
     view.getByRole("button", { name: "Sign in with Google" }),
+  ).toBeDefined();
+  expect(
+    view.getByRole("button", { name: "Sign in with Y4 Account" }),
   ).toBeDefined();
   expect(
     view.getByRole("button", { name: "Sign in with passkey" }),
