@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AccountActionButton } from "@/components/account/account-action-button";
 import { authClient } from "@/lib/auth-client";
 import { useStore } from "@/lib/store";
+import { markSignedOut } from "@/lib/auth-redirect";
 
 export function SignOutButton({ disabled }: { disabled?: boolean }) {
   const router = useRouter();
@@ -25,8 +26,9 @@ export function SignOutButton({ disabled }: { disabled?: boolean }) {
       }
 
       useStore.getState().clearData();
+      markSignedOut();
       toast.success("Signed out.");
-      router.push("/login");
+      router.push("/");
       router.refresh();
     } catch {
       toast.error("Sign out failed.");
@@ -40,7 +42,7 @@ export function SignOutButton({ disabled }: { disabled?: boolean }) {
       disabled={disabled || isPending}
       icon={<LogOut />}
       onClick={handleSignOut}
-      variant="secondary"
+      variant="ghost"
     >
       {isPending ? "Signing out" : "Sign out"}
     </AccountActionButton>

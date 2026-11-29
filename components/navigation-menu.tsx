@@ -19,6 +19,7 @@ import { authClient } from "@/lib/auth-client";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { WorkoutIcon } from "@/components/workout-icon";
+import { markSignedOut } from "@/lib/auth-redirect";
 
 const linkClassName =
   "gym-nav-item gym-focus flex min-h-12 min-w-0 items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-semibold transition-colors";
@@ -58,9 +59,10 @@ export function NavigationMenu({
         return;
       }
       useStore.getState().clearData();
+      markSignedOut();
       onNavigate?.();
       toast.success("Signed out.");
-      router.push("/login");
+      router.push("/");
       router.refresh();
     } catch {
       toast.error("Sign out failed.");

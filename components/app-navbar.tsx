@@ -25,6 +25,7 @@ import { isOverviewPathname, isSettingsPathname } from "@/lib/app-routes";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { authClient } from "@/lib/auth-client";
+import { markSignedOut } from "@/lib/auth-redirect";
 
 type NavLinkProps = {
   active?: boolean;
@@ -97,8 +98,9 @@ function AccountPageAction() {
       }
 
       useStore.getState().clearData();
+      markSignedOut();
       toast.success("Signed out.");
-      router.push("/login");
+      router.push("/");
       router.refresh();
     } catch {
       toast.error("Sign out failed.");

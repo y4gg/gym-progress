@@ -93,9 +93,8 @@ and remaining dependency advisories.
 
 ### Upgrading authentication from 1.6
 
-Keep `better-auth` and `@better-auth/passkey` on the same version and install with
-`bun install --frozen-lockfile`. The upgrade to 1.7.25 uses the existing user,
-session, account, verification, and passkey tables; it requires no additional
+Keep `better-auth` on the same version and install with `bun install --frozen-lockfile`.
+The upgrade to 1.7.25 uses the existing user, session, and account tables; it requires no additional
 database migration for this app. The temporary `account.issuer` requirement in
 1.7.0–1.7.2 was removed in 1.7.3. See the
 [version-specific upgrade guide](https://github.com/better-auth/better-auth/blob/v1.7.25/docs/content/docs/guides/1-7-upgrade-guide.mdx).
@@ -112,9 +111,9 @@ HAVING count(*) > 1;
 If this returns rows, resolve the duplicate identities while preserving each
 user's data before upgrading; Better Auth rejects ambiguous account lookups.
 Keep `BETTER_AUTH_URL` set to the public HTTPS origin behind Dokploy or another
-reverse proxy. After deployment, verify Google and password sign-in, email
-verification, password reset, magic links, and existing passkeys. Account deletion
-without a password requires a recent sign-in; older sessions must sign in again.
+reverse proxy. Configure the Y4 Account client secret and registered callback URL
+in `Y4_OIDC_CLIENT_SECRET` and `Y4_OIDC_CALLBACK_URL`. After deployment, verify
+Y4 Account sign-in, callback error handling, session persistence, sync, and logout.
 
 ### Dokploy
 
@@ -125,8 +124,9 @@ runtime stage, and set your domain's container port to **3000**.
 In Dokploy's Environment tab, configure the runtime variables listed in
 `.env.example`. Set `BETTER_AUTH_URL` to your public HTTPS URL and
 `BETTER_AUTH_SECRET` to a random secret of at least 32 characters. Use a PostgreSQL
-connection URL reachable from the container for `DATABASE_URL`, and configure
-Resend and Google OAuth with your production credentials. The Resend account must
+connection URL reachable from the container for `DATABASE_URL`, configure the Y4
+Account client secret and callback URL, and configure Resend with its production
+credentials. The Resend account must
 be able to send from `noreply@updates.y4.gg`, the sender currently used by the app.
 
 `bun run start` and the Docker image use a shared startup script that applies
