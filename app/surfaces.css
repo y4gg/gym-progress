@@ -255,8 +255,17 @@
 }
 
 .gym-well {
+  border-bottom: 2px solid transparent;
   background-color: var(--well);
   box-shadow: var(--well-inset);
+}
+
+.gym-well:focus-visible {
+  border-bottom-color: var(--ring);
+}
+
+.gym-well[aria-invalid="true"] {
+  background-color: var(--danger-surface);
 }
 
 .gym-stepper {
