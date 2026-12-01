@@ -11,7 +11,7 @@
   --overview-divider: var(--overview-lane);
   --overview-marker: var(--overview-cobalt);
   --overview-selection: color-mix(in srgb, var(--overview-marker) 10%, var(--overview-surface));
-  container-type: inline-size;
+  container: overview / inline-size;
 }
 
 .dark .overview {
@@ -77,31 +77,30 @@
   font-weight: 650;
 }
 
-.overview-calendar-scroll {
-  overflow-x: hidden;
+.overview-calendar-frame {
+  container: overview-calendar / inline-size;
   padding: 0.25rem 0.25rem 0.5rem;
 }
 
 .overview-calendar {
   --overview-day-gap: 0.0625rem;
-  --overview-day-size: min(1rem, calc((100cqi - 6.25rem) / 53));
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  grid-template-rows: 1.25rem auto;
-  column-gap: 0.5rem;
-  min-width: 0;
-  container-type: inline-size;
 }
 
-.overview-weekdays {
+.overview-weekdays,
+.overview-calendar-desktop {
+  display: none;
+}
+
+.overview-calendar-mobile {
   display: grid;
-  grid-column: 1;
-  grid-row: 2;
-  grid-template-rows: repeat(7, var(--overview-day-size));
-  gap: var(--overview-day-gap);
-  align-items: center;
-  color: var(--overview-subtle);
-  font-size: 0.6875rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+}
+
+.overview-calendar-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem;
 }
 
 .overview-months,
@@ -109,12 +108,6 @@
   display: grid;
   grid-template-columns: repeat(var(--overview-week-count), minmax(0, 1fr));
   gap: var(--overview-day-gap);
-}
-
-.overview-calendar-desktop {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  min-width: 0;
 }
 
 .overview-months {
@@ -133,10 +126,6 @@
   min-width: 0;
 }
 
-.overview-calendar-mobile {
-  display: none;
-}
-
 .overview-weeks li,
 .overview-week {
   min-width: 0;
@@ -144,7 +133,6 @@
 
 .overview-week {
   display: grid;
-  grid-template-rows: repeat(7, var(--overview-day-size));
   gap: var(--overview-day-gap);
   width: 100%;
   padding: 0;
@@ -168,7 +156,9 @@
 .overview-day {
   display: block;
   width: 100%;
-  height: var(--overview-day-size);
+  height: var(--overview-day-size, auto);
+  max-height: 1rem;
+  aspect-ratio: 1;
   border-radius: 0.1875rem;
   background: var(--overview-divider);
 }
@@ -218,52 +208,56 @@
   line-height: 1;
 }
 
-@container (max-width: 41.99rem) {
-  .overview-calendar {
-    display: block;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: 0;
-  }
-
-  .overview-weekdays {
-    display: none;
-  }
-
-  .overview-calendar-desktop {
-    display: none;
-  }
-
+@container overview-calendar (min-width: 28rem) {
   .overview-calendar-mobile {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-    min-width: 0;
-    container-type: inline-size;
-  }
-
-  .overview-calendar-band {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.125rem;
-    min-width: 0;
-  }
-
-  .overview-calendar-mobile .overview-months,
-  .overview-calendar-mobile .overview-weeks {
-    grid-template-columns: repeat(var(--overview-band-week-count), minmax(0, 1fr));
-    min-width: 0;
-  }
-
-  .overview-calendar-mobile .overview-months {
-    --overview-day-size: min(1rem, calc((100cqi - 0.25rem) / var(--overview-band-week-count)));
-  }
-
-  .overview-calendar-mobile .overview-week {
-    --overview-day-size: min(1rem, calc((100cqi - 0.25rem) / var(--overview-band-week-count)));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container (min-width: 42rem) {
+@container overview-calendar (min-width: 38rem) {
+  .overview-calendar {
+    --overview-weekday-width: 2.5rem;
+    --overview-weekday-gap: 0.5rem;
+    --overview-month-height: 1.25rem;
+    --overview-day-size: calc(
+      (100cqi - var(--overview-weekday-width) - var(--overview-weekday-gap) -
+        (var(--overview-week-count) - 1) * var(--overview-day-gap)) /
+        var(--overview-week-count)
+    );
+    display: grid;
+    grid-template-columns: var(--overview-weekday-width) minmax(0, 1fr);
+    grid-template-rows: var(--overview-month-height) auto;
+    column-gap: var(--overview-weekday-gap);
+  }
+
+  .overview-weekdays {
+    display: grid;
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-rows: repeat(7, var(--overview-day-size));
+    gap: var(--overview-day-gap);
+    align-items: center;
+    color: var(--overview-subtle);
+    font-size: 0.6875rem;
+  }
+
+  .overview-calendar-desktop {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .overview-calendar-desktop .overview-months {
+    min-height: var(--overview-month-height);
+  }
+
+  .overview-calendar-mobile {
+    display: none;
+  }
+}
+
+/* Leave at least 38rem for the calendar after the totals and panel padding. */
+@container overview (min-width: 53rem) {
   .overview-panel {
     grid-template-columns: minmax(0, 1fr) minmax(10rem, 20%);
   }
@@ -290,11 +284,5 @@
 
   .overview-total-label {
     font-size: 0.8125rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overview-calendar-scroll {
-    scroll-behavior: auto;
   }
 }

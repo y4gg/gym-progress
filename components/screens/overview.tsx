@@ -104,7 +104,7 @@ function YearlyActivity({ weeks }: { weeks: Progress["weeks"] }) {
         </p>
       </div>
 
-      <div className="overview-calendar-scroll">
+      <div className="overview-calendar-frame">
         <div
           className="overview-calendar"
           style={{
@@ -136,14 +136,12 @@ function YearlyActivity({ weeks }: { weeks: Progress["weeks"] }) {
               ))}
             </ul>
           </div>
-          <div
-            className="overview-calendar-mobile"
-          >
+          <div className="overview-calendar-mobile">
             {bands.map(({ start, end }) => (
               <div
                 className="overview-calendar-band"
                 key={weeks[start].start}
-                style={{ "--overview-band-week-count": end - start } as CSSProperties}
+                style={{ "--overview-week-count": end - start } as CSSProperties}
               >
                 <div aria-hidden className="overview-months">
                   {monthGroups
