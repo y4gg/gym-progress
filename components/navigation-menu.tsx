@@ -21,7 +21,7 @@ import { WorkoutIcon } from "@/components/workout-icon";
 import { markSignedOut } from "@/lib/auth-redirect";
 
 const linkClassName =
-  "gym-nav-item gym-focus flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors";
+  "gym-nav-item gym-focus flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold";
 
 export type NavigationMenuProps = {
   pathname: string;
