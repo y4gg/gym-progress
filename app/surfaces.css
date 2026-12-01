@@ -1,6 +1,7 @@
 /* Material treatments shared by workout screens, navigation, and overlays. */
 :root {
   --canvas-light: radial-gradient(ellipse 70rem 38rem at 68% 0%, #e0e4ed, transparent);
+  --canvas-light-dark: radial-gradient(ellipse 70rem 38rem at 68% 0%, #292d3b, transparent);
   --glass-top: #fdfdff;
   --glass-base: #eef0f5;
   --glass-rim: #fff;
@@ -20,7 +21,7 @@
 }
 
 .dark {
-  --canvas-light: radial-gradient(ellipse 70rem 38rem at 68% 0%, #292d3b, transparent);
+  --canvas-light: var(--canvas-light-dark);
   --glass-top: #292d39;
   --glass-base: #1b1d26;
   --glass-rim: #ffffff37;

@@ -27,8 +27,9 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Gym Ladder",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
+  other: { "apple-mobile-web-app-capable": "yes" },
   icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 
@@ -63,7 +64,7 @@ export default function RootLayout({
             <ServiceWorkerRegistration />
             <Suspense fallback={null}>
               <PwaOnboardingProvider>
-                <div className="min-w-0 flex-1 lg:pl-72">
+                <div className="min-w-0 flex-1 pt-(--top-safe-area) lg:pl-72">
                   <PageTransition>
                     <AppScreen>{children}</AppScreen>
                   </PageTransition>

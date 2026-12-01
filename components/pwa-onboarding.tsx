@@ -59,7 +59,7 @@ export function PwaOnboarding({ onComplete }: { onComplete: () => void }) {
   }, [step]);
 
   return (
-    <main className="gym-page gym-page-narrow flex min-h-svh flex-col gap-4 pt-[max(var(--page-gutter),env(safe-area-inset-top))] pb-[max(var(--page-gutter),env(safe-area-inset-bottom))] sm:my-auto sm:min-h-0 sm:gap-6">
+    <main className="gym-page gym-page-narrow flex min-h-svh flex-col gap-4 pt-[calc(var(--page-gutter)+var(--top-safe-area))] pb-[max(var(--page-gutter),env(safe-area-inset-bottom))] sm:my-auto sm:min-h-0 sm:gap-6">
       <div className="flex items-center justify-between gap-4">
         <span className="flex items-center gap-2.5 text-lg font-semibold">
           <span className="gym-icon-tile size-9">

@@ -61,7 +61,7 @@ export function AuthForm() {
   }, [continueWithY4]);
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6 py-10">
+    <main className="flex min-h-[calc(100dvh-var(--top-safe-area))] items-center justify-center px-6 py-10">
       <div className="flex flex-col items-center gap-4 text-center">
         <p className="text-sm text-muted-foreground" role="status">
           {error ??

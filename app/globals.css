@@ -61,6 +61,7 @@
 
 /* y4 v1.0 shared color roles with the graphite action palette. */
 :root {
+  --top-safe-area: env(safe-area-inset-top, 0px);
   --bottom-nav-inset: max(1rem, env(safe-area-inset-bottom));
   --bottom-nav-height: 4rem;
   --bottom-control-gap: 0.5rem;
@@ -73,6 +74,7 @@
   --radius-overlay: 1rem;
 
   --background: #f5f5f2;
+  --background-dark: #15161c;
   --foreground: #191b24;
   --card: #ffffff;
   --muted: #edeef2;
@@ -111,7 +113,7 @@
 }
 
 .dark {
-  --background: #15161c;
+  --background: var(--background-dark);
   --foreground: #f3f4f7;
   --card: #1e2028;
   --muted: #292c37;
@@ -159,6 +161,20 @@
   }
   html {
     @apply bg-background font-sans;
+  }
+
+  @media (display-mode: standalone) {
+    /* Keep the white iOS status icons legible in both themes and while scrolling. */
+    body::before {
+      position: fixed;
+      z-index: 70;
+      inset: 0 0 auto;
+      height: calc(var(--top-safe-area) * 1.25);
+      background: var(--canvas-light-dark) var(--background-dark) no-repeat;
+      mask-image: linear-gradient(black 80%, transparent);
+      pointer-events: none;
+      content: "";
+    }
   }
 }
 

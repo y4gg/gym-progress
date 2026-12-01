@@ -35,7 +35,7 @@ type NavLinkProps = {
 };
 
 const navItemClassName =
-  "gym-nav-item gym-focus flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-center text-xs font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 max-lg:[&>svg]:size-5 lg:flex-none lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-sm";
+  "gym-nav-item gym-focus flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-center text-xs font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 max-lg:[&>svg]:size-5 lg:flex-none lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-sm";
 
 const pageActionClassName =
   "pointer-events-auto size-(--page-action-size) rounded-xl shadow-lg";
@@ -203,7 +203,7 @@ export function AppNavbar() {
     <>
       <aside
         aria-label="Sidebar"
-        className="gym-dock fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-sidebar-border text-sidebar-foreground lg:flex"
+        className="gym-dock fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-sidebar-border pt-(--top-safe-area) text-sidebar-foreground lg:flex"
       >
         <Link
           href="/"
@@ -230,7 +230,7 @@ export function AppNavbar() {
           {showPageAction && <PageAction pathname={pathname} />}
           <nav
             aria-label="Primary"
-            className="gym-dock pointer-events-auto grid h-(--bottom-nav-height) w-full grid-cols-3 items-center gap-1 rounded-xl border border-border p-1 shadow-lg"
+            className="gym-dock pointer-events-auto grid h-(--bottom-nav-height) w-full grid-cols-3 gap-1 rounded-xl border border-border p-2 shadow-lg"
           >
             <NavLink href="/" label="Home" active={pathname === "/"}>
               <Home />
