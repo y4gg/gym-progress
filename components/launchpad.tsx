@@ -99,7 +99,7 @@ export function Launchpad({
               event.stopPropagation();
             }
           }}
-          className="launchpad-sheet gym-panel gym-overlay fixed z-[60] top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] flex w-[calc(100%-1rem)] max-w-md flex-col touch-pan-y overflow-hidden outline-none"
+          className="launchpad-sheet gym-panel gym-overlay fixed z-[60] top-[calc(var(--top-safe-area)+0.5rem)] right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] flex w-[calc(100%-1rem)] max-w-md flex-col touch-pan-y overflow-hidden outline-none"
         >
           <div className="flex shrink-0 select-none items-center justify-between gap-3 border-b px-5 py-3">
             <Dialog.Title className="flex min-w-0 items-center gap-2.5 text-lg font-semibold">

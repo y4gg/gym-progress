@@ -17,7 +17,8 @@
   --metal-base: #aeb6c6;
   --metal-ink: #252b37;
   --action-glint: #ffffff28;
-  --scrim: #11141d66;
+  --scrim-ink: #11141d;
+  --scrim-opacity: 40%;
 }
 
 .dark {
@@ -37,7 +38,8 @@
   --metal-base: #9da7bb;
   --metal-ink: #252b37;
   --action-glint: #ffffff92;
-  --scrim: #080a12a6;
+  --scrim-ink: #080a12;
+  --scrim-opacity: 65%;
 }
 
 :root {
@@ -82,7 +84,7 @@
 }
 
 .gym-scrim {
-  background: var(--scrim);
+  background: color-mix(in srgb, var(--scrim-ink) var(--scrim-opacity), transparent);
   backdrop-filter: blur(4px);
 }
 

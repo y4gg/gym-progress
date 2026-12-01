@@ -164,10 +164,23 @@
   }
 
   @media (display-mode: standalone) {
+    html {
+      transition: background-color var(--overlay-duration) ease;
+    }
+
+    /* iOS can expose the root background below the standalone viewport. */
+    html:has(.launchpad-overlay[data-state="open"]) {
+      background-color: color-mix(in srgb, var(--scrim-ink) var(--scrim-opacity), var(--background));
+    }
+
+    body {
+      background-image: var(--canvas-light), linear-gradient(var(--background), var(--background));
+    }
+
     /* Keep the white iOS status icons legible in both themes and while scrolling. */
     body::before {
       position: fixed;
-      z-index: 70;
+      z-index: 45;
       inset: 0 0 auto;
       height: calc(var(--top-safe-area) * 1.25);
       background: var(--canvas-light-dark) var(--background-dark) no-repeat;
