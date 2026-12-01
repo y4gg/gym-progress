@@ -11,7 +11,7 @@ export default function AccountPage() {
 
   return (
     <SettingsLayout title="Account">
-      <div className="grid max-w-md gap-5">
+      <div className="grid max-w-md gap-5 lg:max-w-none">
         <section className="gym-row overflow-hidden" aria-labelledby="account-owner">
           <div className="border-b border-border px-5 py-4">
             <h2 id="account-owner" className="text-base font-semibold">
