@@ -35,7 +35,7 @@ type NavLinkProps = {
 };
 
 const navItemClassName =
-  "gym-nav-item gym-focus flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-center text-xs font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 max-lg:[&>svg]:size-5 lg:flex-none lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-sm";
+  "gym-nav-item gym-focus flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-center text-xs font-semibold disabled:pointer-events-none disabled:opacity-50 max-lg:[&>svg]:size-5 lg:flex-none lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-sm";
 
 const pageActionClassName =
   "pointer-events-auto size-(--page-action-size) rounded-xl shadow-lg";
@@ -45,7 +45,7 @@ function NavLink({ active, children, href, label }: NavLinkProps) {
     <Link
       aria-current={active ? "page" : undefined}
       aria-label={label}
-      className={cn(navItemClassName, active && "bg-accent text-foreground")}
+      className={navItemClassName}
       href={href}
     >
       {children}

@@ -289,21 +289,45 @@
 }
 
 .gym-nav-item {
+  position: relative;
+  isolation: isolate;
   border: 1px solid transparent;
   color: var(--muted-foreground);
+  transition:
+    background-color var(--feedback-duration) ease,
+    color var(--feedback-duration) ease;
 }
 
-.gym-nav-item:hover {
-  background-color: var(--accent);
-  color: var(--foreground);
+/* Fade the active surface as a whole so its gradient and shadow change together. */
+.gym-nav-item::before {
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border: 1px solid var(--glass-edge);
+  border-top-color: var(--glass-rim);
+  border-radius: inherit;
+  background: var(--glass);
+  box-shadow: var(--control-shadow);
+  opacity: 0;
+  transition: opacity var(--feedback-duration) ease;
+  pointer-events: none;
+  content: "";
+}
+
+@media (hover: hover) {
+  .gym-nav-item:hover {
+    background-color: var(--accent);
+    color: var(--foreground);
+  }
 }
 
 .gym-nav-item:is([aria-current="page"], [data-state="open"]) {
-  border-color: var(--glass-edge);
-  border-top-color: var(--glass-rim);
-  background: var(--glass);
-  box-shadow: var(--control-shadow);
+  background-color: transparent;
   color: var(--foreground);
+}
+
+.gym-nav-item:is([aria-current="page"], [data-state="open"])::before {
+  opacity: 1;
 }
 
 .gym-focus:focus-visible {
