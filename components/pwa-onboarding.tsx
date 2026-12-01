@@ -41,6 +41,14 @@ const steps = [
   },
 ];
 
+const features = [
+  { icon: Plus, label: "Build your workout routine" },
+  { icon: Dumbbell, label: "Track weights, sets, and reps" },
+  { icon: TrendingUp, label: "See your progress over time" },
+];
+
+const primaryActionClassName = "h-12 w-full gap-2 text-base font-semibold";
+
 export function PwaOnboarding({ onComplete }: { onComplete: () => void }) {
   const [step, setStep] = useState(0);
   const weightUnit = useStore((state) => state.weightUnit);
@@ -51,141 +59,159 @@ export function PwaOnboarding({ onComplete }: { onComplete: () => void }) {
   }, [step]);
 
   return (
-    <main className="flex min-h-svh w-full flex-col bg-background px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-8">
-        <div className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-3 font-bold">
-            <AppLogo className="size-9 shrink-0" />
-            Gym Ladder
+    <main className="gym-page gym-page-narrow flex min-h-svh flex-col gap-4 pt-[max(var(--page-gutter),env(safe-area-inset-top))] pb-[max(var(--page-gutter),env(safe-area-inset-bottom))] sm:my-auto sm:min-h-0 sm:gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <span className="flex items-center gap-2.5 text-lg font-semibold">
+          <span className="gym-icon-tile size-9">
+            <AppLogo className="size-6" />
           </span>
-          <div
-            role="progressbar"
-            aria-label="Onboarding progress"
-            aria-valuemin={1}
-            aria-valuemax={4}
-            aria-valuenow={step + 1}
-            className="flex gap-1.5"
-          >
-            {steps.map((_, index) => (
-              <span
-                key={index}
-                className={cn(
-                  "size-2 rounded-full bg-muted",
-                  index <= step && "bg-primary",
-                )}
-              />
-            ))}
-          </div>
+          Gym Ladder
+        </span>
+        <div
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={step + 1}
+          aria-valuetext={`Step ${step + 1} of ${steps.length}`}
+          className="flex shrink-0 gap-1.5"
+        >
+          {steps.map(({ title }, index) => (
+            <span
+              key={title}
+              className={cn(
+                "h-1.5 w-5 rounded-full sm:w-6",
+                index <= step ? "bg-primary" : "bg-foreground/20",
+              )}
+            />
+          ))}
         </div>
+      </div>
 
-        <header className="space-y-4 pt-4 text-center">
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="text-3xl font-bold tracking-tight outline-none sm:text-4xl"
-          >
-            {steps[step].title}
-          </h1>
-          <p className="text-base leading-7 text-muted-foreground">
-            {steps[step].description}
-          </p>
-        </header>
-
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-4">
+      <div className="my-auto grid gap-4">
+        <header
+          className={cn("gym-panel gym-hero", step === 0 && "gym-hero-with-plate")}
+        >
           {step === 0 && (
-            <div className="flex w-full flex-col gap-4 rounded-3xl border bg-card p-6">
-              {[
-                { icon: Plus, label: "Build your workout routine" },
-                { icon: Dumbbell, label: "Track weights, sets, and reps" },
-                { icon: TrendingUp, label: "See your progress over time" },
-              ].map(({ icon: Icon, label }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-4 rounded-2xl bg-muted/50 p-4 text-sm font-medium"
-                >
-                  <Icon className="size-6 shrink-0" aria-hidden="true" />
-                  {label}
-                </div>
-              ))}
-            </div>
-          )}
-          {step === 1 && (
-            <>
-              <div
-                aria-hidden="true"
-                className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-3xl border bg-muted/30"
-              >
-                <div className="flex items-center gap-4 motion-safe:animate-[onboarding-swipe_1.8s_ease-in-out_infinite]">
-                  <ArrowLeft className="size-10" />
-                  <Hand className="size-14 -rotate-12" />
-                </div>
-                <span className="absolute inset-x-0 bottom-5 text-center text-sm text-muted-foreground">
-                  Swipe left to try it
-                </span>
-              </div>
-              <Launchpad
-                pathname="/"
-                session={null}
-                isSessionPending={false}
-                onTutorialComplete={() => setStep(2)}
-              />
-            </>
-          )}
-          {step === 2 && (
-            <div className="w-full space-y-5 rounded-3xl border bg-card p-6">
-              <div className="flex items-center gap-3 font-semibold">
-                <WifiOff className="size-6" aria-hidden="true" />
-                Works fully offline
-              </div>
-              <div className="rounded-2xl bg-muted/50 p-5">
-                <p className="mb-3 font-medium">Bench press</p>
-                <div className="flex justify-between text-sm text-muted-foreground">
-                  <span>Set 1</span>
-                  <span>{formatWeight(60, weightUnit)} {weightUnit} × 8 reps</span>
-                  <Check
-                    className="size-4 text-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
+            <div
+              className="gym-hero-plate -right-16 w-[clamp(11.5rem,48%,15rem)] sm:-right-6"
+              aria-hidden="true"
+            >
+              <AppLogo />
             </div>
           )}
           {step === 3 && (
-            <div
-              aria-hidden="true"
-              className="flex size-36 items-center justify-center rounded-full bg-primary/10"
-            >
-              <Check className="size-20" />
-            </div>
+            <span className="gym-icon-tile mb-4 size-12" aria-hidden="true">
+              <Check className="size-7" />
+            </span>
           )}
-        </div>
-
-        <footer className="mt-auto flex flex-col gap-3">
-          {step !== 1 && (
-            <Button
-              size="lg"
-              className="min-h-12 w-full"
-              onClick={() => (step === 3 ? onComplete() : setStep(step + 1))}
+          <div className={cn("space-y-2", step === 0 && "max-w-[min(13rem,65%)]")}>
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className="gym-page-title text-balance outline-none"
             >
-              {step === 3 ? "Get started" : "Continue"}
-              {step !== 3 && <ChevronRight aria-hidden="true" />}
-            </Button>
-          )}
-          <div className="flex justify-between gap-4">
-            <Button
-              variant="ghost"
-              disabled={step === 0}
-              onClick={() => setStep(step - 1)}
-            >
-              <ArrowLeft aria-hidden="true" />
-              Back
-            </Button>
-            <Button variant="ghost" onClick={onComplete}>
-              Skip onboarding
-            </Button>
+              {steps[step].title}
+            </h1>
+            <p className="max-w-prose text-base leading-6 text-muted-foreground">
+              {steps[step].description}
+            </p>
           </div>
-        </footer>
+        </header>
+
+        {step === 0 && (
+          <ul role="list" className="grid gap-2">
+            {features.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="gym-row flex items-center gap-3 p-2 text-base font-semibold"
+              >
+                <span className="gym-icon-tile size-9">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
+        )}
+        {step === 1 && (
+          <div
+            aria-hidden="true"
+            className="gym-well flex min-h-32 items-center justify-center overflow-hidden rounded-xl"
+          >
+            <div className="flex items-center gap-4 motion-safe:animate-[onboarding-swipe_1.8s_ease-in-out_infinite]">
+              <ArrowLeft className="size-8 text-muted-foreground" />
+              <span className="gym-icon-tile size-14">
+                <Hand className="size-8 -rotate-12" />
+              </span>
+            </div>
+          </div>
+        )}
+        {step === 2 && (
+          <figure className="gym-panel grid gap-3 p-4">
+            <figcaption className="flex items-center gap-3 text-lg font-semibold">
+              <span className="gym-icon-tile size-9">
+                <WifiOff className="size-5" aria-hidden="true" />
+              </span>
+              Works offline
+            </figcaption>
+            <div className="gym-well flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-3 py-2.5">
+              <div>
+                <p className="font-semibold">Bench press</p>
+                <p className="gym-number text-sm text-muted-foreground">
+                  Set 1, {formatWeight(60, weightUnit)} {weightUnit} × 8 reps
+                </p>
+              </div>
+              <span className="flex items-center gap-1.5 text-sm font-medium text-(--success)">
+                <Check className="size-4" aria-hidden="true" />
+                Logged
+              </span>
+            </div>
+          </figure>
+        )}
       </div>
+
+      <footer className="flex flex-col gap-2">
+        {step === 1 ? (
+          <Launchpad
+            pathname="/"
+            session={null}
+            isSessionPending={false}
+            triggerClassName={primaryActionClassName}
+            onTutorialComplete={() => setStep(2)}
+          />
+        ) : (
+          <Button
+            size="lg"
+            type="button"
+            className={primaryActionClassName}
+            onClick={() => (step === 3 ? onComplete() : setStep(step + 1))}
+          >
+            {step === 3 ? "Get started" : "Continue"}
+            {step !== 3 && <ChevronRight aria-hidden="true" />}
+          </Button>
+        )}
+        <div className="flex justify-between gap-4">
+          <Button
+            variant="ghost"
+            type="button"
+            className="h-11"
+            disabled={step === 0}
+            onClick={() => setStep(step - 1)}
+          >
+            <ArrowLeft aria-hidden="true" />
+            Back
+          </Button>
+          <Button
+            variant="ghost"
+            type="button"
+            className="h-11"
+            onClick={onComplete}
+          >
+            Skip onboarding
+          </Button>
+        </div>
+      </footer>
     </main>
   );
 }

@@ -64,7 +64,7 @@ export function Launchpad({
     >
       {onTutorialComplete ? (
         <Dialog.Trigger asChild>
-          <Button variant="outline" size="lg">
+          <Button className={triggerClassName} size="lg">
             <Menu aria-hidden="true" />
             Open menu
           </Button>
@@ -78,7 +78,7 @@ export function Launchpad({
         </Dialog.Trigger>
       )}
       <Dialog.Portal>
-        <Dialog.Overlay className="launchpad-overlay fixed inset-0 z-[60] bg-black/50" />
+        <Dialog.Overlay className="launchpad-overlay gym-scrim fixed inset-0 z-[60]" />
         <Dialog.Content
           ref={sheetRef}
           aria-describedby={undefined}
@@ -99,11 +99,13 @@ export function Launchpad({
               event.stopPropagation();
             }
           }}
-          className="launchpad-sheet fixed z-[60] top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] flex w-[calc(100%-1rem)] max-w-md flex-col touch-pan-y overflow-hidden rounded-3xl border bg-background shadow-2xl outline-none"
+          className="launchpad-sheet gym-panel gym-overlay fixed z-[60] top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] flex w-[calc(100%-1rem)] max-w-md flex-col touch-pan-y overflow-hidden outline-none"
         >
           <div className="flex shrink-0 select-none items-center justify-between gap-3 border-b px-5 py-3">
-            <Dialog.Title className="flex min-w-0 items-center gap-2.5 text-base font-bold">
-              <AppLogo className="size-8 shrink-0" />
+            <Dialog.Title className="flex min-w-0 items-center gap-2.5 text-lg font-semibold">
+              <span className="gym-icon-tile size-9">
+                <AppLogo className="size-6" />
+              </span>
               <span className="truncate">
                 Gym Ladder{" "}
                 <span className="font-normal text-muted-foreground">
@@ -123,16 +125,24 @@ export function Launchpad({
             </Dialog.Close>
           </div>
           {onTutorialComplete ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
-              <Check className="size-16" aria-hidden="true" />
-              <h2 className="text-2xl font-bold">You found your launchpad</h2>
-              <p className="max-w-xs leading-7 text-muted-foreground">
-                Jump between workouts, open settings, and manage your account
-                here. Swipe right or close the menu to continue.
-              </p>
-              <Dialog.Close asChild>
-                <Button size="lg">Continue</Button>
-              </Dialog.Close>
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6">
+              <div className="m-auto flex w-full max-w-xs flex-col items-center gap-4 text-center">
+                <span className="gym-icon-tile size-12">
+                  <Check className="size-7" aria-hidden="true" />
+                </span>
+                <h2 className="gym-page-title text-balance">
+                  You found your launchpad
+                </h2>
+                <p className="leading-6 text-muted-foreground">
+                  Jump between workouts, open settings, and manage your account
+                  here. Swipe right or close the menu to continue.
+                </p>
+                <Dialog.Close asChild>
+                  <Button size="lg" className="h-11 px-4 text-base">
+                    Continue
+                  </Button>
+                </Dialog.Close>
+              </div>
             </div>
           ) : (
             <NavigationMenu
