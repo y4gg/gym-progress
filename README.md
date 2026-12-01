@@ -76,8 +76,8 @@ bun run build
 
 `bun run test` discovers all test files and runs them in separate processes so
 module mocks and browser globals cannot leak between suites. The production build
-also generates the offline service worker. Auth and email configuration is needed
-for builds; the Dockerfile shows build-only placeholders.
+also generates the offline service worker. The Dockerfile shows which auth
+values to supply as placeholders at build time.
 
 See [the codebase review](docs/code-review.md) for the fixes, verification scope,
 and remaining dependency advisories.
@@ -124,10 +124,9 @@ runtime stage, and set your domain's container port to **3000**.
 In Dokploy's Environment tab, configure the runtime variables listed in
 `.env.example`. Set `BETTER_AUTH_URL` to your public HTTPS URL and
 `BETTER_AUTH_SECRET` to a random secret of at least 32 characters. Use a PostgreSQL
-connection URL reachable from the container for `DATABASE_URL`, configure the Y4
-Account client secret and callback URL, and configure Resend with its production
-credentials. The Resend account must
-be able to send from `noreply@updates.y4.gg`, the sender currently used by the app.
+connection URL reachable from the container for `DATABASE_URL`. Set
+`Y4_OIDC_CLIENT_ID` and `Y4_OIDC_CLIENT_SECRET` to the Y4 Account client
+credentials and configure the registered callback URL.
 
 `bun run start` and the Docker image use a shared startup script that applies
 pending committed database migrations, then launches the server with the Bun
@@ -147,6 +146,6 @@ docker run --rm -p 3000:3000 --env-file .env gym-progress
 The image installs dependencies using the Bun lockfile and runs migrations and
 the Next.js standalone server on Bun as a non-root user. Local `.env` files are
 excluded from the build context, so no production credentials are needed to build
-the image. The build uses placeholders solely to initialize auth and email during compilation;
-set the real auth and email credentials at runtime. Building also requires
-network access to download the Google fonts used by the app.
+the image. The build uses placeholders to initialize auth during compilation.
+Set the real auth credentials at runtime. Building also requires network access
+to download the Google fonts used by the app.

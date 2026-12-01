@@ -14,13 +14,9 @@ RUN --mount=type=cache,id=gym-progress-bun,target=/root/.bun/install/cache,shari
 
 FROM dependencies AS builder
 COPY . .
-# Keep this directory available even when the app has no public assets yet.
-RUN mkdir -p public
 # Keep Next.js caches, including incremental type checks, across source changes.
-# Auth and email initialize during compilation. These build-only placeholders
-# are not runtime defaults; supply real credentials in Dokploy's Environment tab.
+# Use placeholder auth values during compilation and real credentials at runtime.
 RUN --mount=type=cache,id=gym-progress-next,target=/app/.next/cache,sharing=locked \
-    RESEND_API_KEY=re_build_placeholder \
     BETTER_AUTH_SECRET=docker-build-only-placeholder-secret \
     BETTER_AUTH_URL=http://localhost:3000 \
     Y4_OIDC_CLIENT_ID=build-only-placeholder-client-id \

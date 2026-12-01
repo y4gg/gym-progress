@@ -21,24 +21,12 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-barlow-semi-condensed);
   --font-heading: var(--font-barlow-semi-condensed);
-  --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
@@ -48,15 +36,12 @@
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /* y4 v1.0 shared color roles with the graphite action palette. */
@@ -66,9 +51,7 @@
   --bottom-control-gap: 0.5rem;
   --page-action-size: 3rem;
   --page-gutter: 1rem;
-  --target-size: 2.75rem;
   --feedback-duration: 120ms;
-  --overlay-duration: 200ms;
   --radius: 0.75rem;
   --radius-overlay: 1rem;
 
@@ -84,30 +67,17 @@
   --action-hover: #20222b;
   --action-pressed: #15171d;
   --accent: #eceef2;
-  --accent-foreground: #343844;
   --ring: #565a6a;
   --destructive: #a92739;
   --danger-surface: #fdecef;
   --success: #12654b;
 
-  --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
 }
 
 .dark {
@@ -123,7 +93,6 @@
   --action-hover: #ffffff;
   --action-pressed: #ccced8;
   --accent: #323542;
-  --accent-foreground: #e2e4ee;
   --ring: #bec2d3;
   --destructive: #ffa7b1;
   --danger-surface: #422831;
@@ -145,7 +114,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --feedback-duration: 0ms;
-    --overlay-duration: 0ms;
   }
 }
 

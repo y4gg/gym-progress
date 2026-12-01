@@ -133,7 +133,7 @@ export function NavigationMenu({
                   <li key={workout.id}>
                     <AppLink
                       onNavigate={onNavigate}
-                      href={`/w/${workout.id}?redirect=true`}
+                      href={`/w/${workout.id}`}
                       aria-current={active ? "page" : undefined}
                       className={linkClassName}
                     >

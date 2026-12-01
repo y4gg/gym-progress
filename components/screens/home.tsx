@@ -1,5 +1,4 @@
 "use client";
-import { useEffect } from "react";
 import { useStore } from "@/lib/store";
 import { Workout } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -9,29 +8,12 @@ import { EmptyState } from "@/components/empty-state";
 import { AppLink as Link } from "@/components/app-navigation";
 import { useStoreHydrated } from "@/lib/use-store-hydrated";
 import { ChevronRight, Dumbbell, Edit, Plus } from "lucide-react";
-import { toast } from "sonner";
 import { WorkoutIcon } from "@/components/workout-icon";
 import { AppLogo } from "@/components/app-logo";
 
 export default function Home() {
   const workouts = useStore((state) => state.workouts);
   const hydrated = useStoreHydrated();
-
-  useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-
-    if (searchParams.get("emailVerified") !== "true") {
-      return;
-    }
-
-    toast.success("Email verified.");
-    searchParams.delete("emailVerified");
-
-    const nextSearch = searchParams.toString();
-    const nextURL = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
-
-    window.history.replaceState(null, "", nextURL);
-  }, []);
 
   return (
     <main className="gym-page flex flex-col gap-4">
@@ -66,7 +48,7 @@ export default function Home() {
           <Link
             aria-label={workout.name}
             className="gym-row-link gym-focus flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-2"
-            href={`/w/${workout.id}?redirect=true`}
+            href={`/w/${workout.id}`}
           >
             <span className="gym-icon-tile size-10">
               <WorkoutIcon name={workout.icon} className="size-5" />

@@ -62,7 +62,7 @@ function normalizePosition(position: unknown) {
     : 0;
 }
 
-export function sortExercisesByPosition(exercises: Exercise[]): Exercise[] {
+function sortExercisesByPosition(exercises: Exercise[]): Exercise[] {
   return [...exercises].sort((firstExercise, secondExercise) => {
     const positionComparison = firstExercise.position - secondExercise.position;
     if (positionComparison !== 0) return positionComparison;

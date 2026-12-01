@@ -101,7 +101,6 @@ interface Store {
 
   getWorkoutById: (workoutId: string) => Workout | undefined;
   getExerciseById: (exerciseId: string) => Exercise | undefined;
-  getExerciseLogsByExerciseId: (exerciseId: string) => ExerciseLog[];
 
   getPreviousExerciseById: (exerciseId: string) => Exercise | undefined;
   getNextExerciseById: (exerciseId: string) => Exercise | undefined;
