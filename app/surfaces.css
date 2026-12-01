@@ -294,6 +294,37 @@
   color: var(--foreground);
 }
 
+.gym-sidebar-button {
+  --sidebar-button-shadow: var(--control-shadow);
+  box-shadow: var(--sidebar-button-shadow);
+  transition:
+    background-color var(--feedback-duration) ease,
+    box-shadow var(--feedback-duration) ease,
+    color var(--feedback-duration) ease,
+    transform var(--feedback-duration) ease;
+}
+
+.gym-sidebar-button[aria-current="page"] {
+  --sidebar-button-shadow: inset 3px 0 var(--sidebar-primary), var(--control-shadow);
+  background-color: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .gym-sidebar-button:hover {
+    background-color: var(--sidebar-accent);
+    box-shadow: var(--sidebar-button-shadow), 0 7px 14px var(--shadow-near);
+    color: var(--sidebar-accent-foreground);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gym-sidebar-button:hover {
+    transform: translateY(-1px);
+  }
+}
+
 .gym-focus:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
