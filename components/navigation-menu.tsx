@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   BarChart3,
+  ChevronRight,
   Home,
   LogIn,
   LogOut,
@@ -20,7 +21,7 @@ import { WorkoutIcon } from "@/components/workout-icon";
 import { markSignedOut } from "@/lib/auth-redirect";
 
 const linkClassName =
-  "gym-sidebar-button gym-focus flex min-h-(--target-size) min-w-0 items-center gap-1.5 rounded-xl px-2.5 text-sm";
+  "gym-nav-item gym-focus flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors";
 
 export type NavigationMenuProps = {
   pathname: string;
@@ -82,8 +83,12 @@ export function NavigationMenu({
             aria-current={pathname === "/" ? "page" : undefined}
             className={linkClassName}
           >
-            <Home className="size-4 shrink-0" aria-hidden="true" />
-            Home
+            <Home className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Home</span>
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
           </AppLink>
           <AppLink
             onNavigate={onNavigate}
@@ -91,8 +96,12 @@ export function NavigationMenu({
             aria-current={isOverview ? "page" : undefined}
             className={linkClassName}
           >
-            <BarChart3 className="size-4 shrink-0" aria-hidden="true" />
-            Overview
+            <BarChart3 className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Overview</span>
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
           </AppLink>
           <AppLink
             onNavigate={onNavigate}
@@ -100,8 +109,12 @@ export function NavigationMenu({
             aria-current={settingsActive ? "page" : undefined}
             className={linkClassName}
           >
-            <Settings className="size-4 shrink-0" aria-hidden="true" />
-            Settings
+            <Settings className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Settings</span>
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
           </AppLink>
         </div>
 
@@ -126,9 +139,15 @@ export function NavigationMenu({
                     >
                       <WorkoutIcon
                         name={workout.icon}
-                        className="size-4 shrink-0"
+                        className="size-5 shrink-0"
                       />
-                      <span className="truncate">{workout.name}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {workout.name}
+                      </span>
+                      <ChevronRight
+                        className="size-4 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </AppLink>
                   </li>
                 );
