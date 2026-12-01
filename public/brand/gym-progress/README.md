@@ -17,6 +17,5 @@ The mobile menu, desktop sidebar, and onboarding header use the standalone mark 
 - `app/icon.svg`: rounded tile for SVG favicons.
 - `app/favicon.ico`: 16, 32, and 48 px fallback favicon.
 - `app/apple-icon.png`: 180 px Apple touch icon.
-- `public/icons/icon.svg` and `apple-touch-icon.png`: copies of the app icons for the metadata and offline cache URLs.
 - `public/icons/icon-192.png` and `icon-512.png`: standard PWA icons.
 - `public/icons/icon-maskable-512.png`: smaller mark inside the central safe circle for home-screen masks.

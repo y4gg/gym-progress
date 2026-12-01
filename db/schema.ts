@@ -81,6 +81,7 @@ export const verification = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
+// Keep existing passkey records in the migration schema after the move to Y4 Account.
 export const passkey = pgTable(
   "passkey",
   {
@@ -103,34 +104,6 @@ export const passkey = pgTable(
     index("passkey_credentialID_idx").on(table.credentialID),
   ],
 );
-
-export const userRelations = relations(user, ({ many }) => ({
-  sessions: many(session),
-  accounts: many(account),
-  passkeys: many(passkey),
-  exerciseLogs: many(exerciseLog),
-}));
-
-export const sessionRelations = relations(session, ({ one }) => ({
-  user: one(user, {
-    fields: [session.userId],
-    references: [user.id],
-  }),
-}));
-
-export const accountRelations = relations(account, ({ one }) => ({
-  user: one(user, {
-    fields: [account.userId],
-    references: [user.id],
-  }),
-}));
-
-export const passkeyRelations = relations(passkey, ({ one }) => ({
-  user: one(user, {
-    fields: [passkey.userId],
-    references: [user.id],
-  }),
-}));
 
 export const workout = pgTable(
   "workout",
@@ -210,27 +183,11 @@ export const exerciseLog = pgTable(
 
 export const workoutRelations = relations(workout, ({ many }) => ({
   exercises: many(exercise),
-  exerciseLogs: many(exerciseLog),
 }));
 
 export const exerciseRelations = relations(exercise, ({ one }) => ({
   workout: one(workout, {
     fields: [exercise.workoutId],
     references: [workout.id],
-  }),
-}));
-
-export const exerciseLogRelations = relations(exerciseLog, ({ one }) => ({
-  user: one(user, {
-    fields: [exerciseLog.userId],
-    references: [user.id],
-  }),
-  workout: one(workout, {
-    fields: [exerciseLog.workoutId],
-    references: [workout.id],
-  }),
-  exercise: one(exercise, {
-    fields: [exerciseLog.exerciseId],
-    references: [exercise.id],
   }),
 }));

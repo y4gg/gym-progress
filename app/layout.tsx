@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     title: "Gym Ladder",
     statusBarStyle: "default",
   },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

@@ -432,10 +432,6 @@ const useStore = create<Store>()(
         }
         return undefined;
       },
-      getExerciseLogsByExerciseId: (exerciseId: string) =>
-        get().exerciseLogs.filter(
-          (exerciseLog) => exerciseLog.exerciseId === exerciseId,
-        ),
       getPreviousExerciseById: (exerciseId: string) => {
         for (const workout of get().workouts) {
           const exerciseIndex = workout.exercises.findIndex(

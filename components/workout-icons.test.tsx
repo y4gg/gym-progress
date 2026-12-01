@@ -32,7 +32,6 @@ mock.module("@/components/app-navigation", () => ({
 const { act, cleanup, fireEvent, render } =
   await import("@testing-library/react");
 const { useStore } = await import("@/lib/store");
-const { CreateWorkoutDialog } = await import("./create-workout-dialog");
 const { EditWorkoutDialog } = await import("./edit-workout-dialog");
 const { default: Home } = await import("./screens/home");
 
@@ -43,13 +42,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 test("a chosen icon is created, queued, displayed, and restored from local storage", async () => {
-  const view = render(
-    <>
-      <CreateWorkoutDialog />
-      <Home />
-    </>,
-  );
-  fireEvent.click(view.getByRole("button", { name: "Create Workout" }));
+  const view = render(<Home />);
+  fireEvent.click(view.getByRole("button", { name: "Create workout" }));
   expect(
     (view.getByRole("radio", { name: "Dumbbell" }) as HTMLInputElement).checked,
   ).toBe(true);
@@ -83,7 +77,7 @@ test("a chosen icon is created, queued, displayed, and restored from local stora
   });
   expect(useStore.getState().workouts[0].icon).toBe("chest");
 
-  fireEvent.click(view.getByRole("button", { name: "Create Workout" }));
+  fireEvent.click(view.getByRole("button", { name: "Create workout" }));
   expect(
     (view.getByRole("radio", { name: "Dumbbell" }) as HTMLInputElement).checked,
   ).toBe(true);

@@ -16,13 +16,11 @@ import {
 
 export function DeleteDialog({
   onConfirm,
-  onCancel,
   element,
   title = "Delete exercise?",
   description = "This is permanent and cannot be undone.",
 }: {
   onConfirm(): void;
-  onCancel?(): void;
   element: React.ReactNode;
   title?: string;
   description?: string;
@@ -42,7 +40,6 @@ export function DeleteDialog({
           <AlertDialogCancel
             className="h-14 text-lg font-semibold"
             variant="outline"
-            onClick={onCancel}
           >
             Cancel
           </AlertDialogCancel>

@@ -23,7 +23,7 @@ import { DEFAULT_WORKOUT_ICON, type WorkoutIconName } from "@/lib/workout-icons"
 export function CreateWorkoutDialog({
   trigger,
 }: {
-  trigger?: React.ReactNode;
+  trigger: React.ReactElement;
 }) {
   const [open, setOpen] = useState(false);
   const [workoutName, setWorkoutName] = useState("");
@@ -50,9 +50,7 @@ export function CreateWorkoutDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger ?? <Button variant="outline">Create Workout</Button>}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="pr-8 text-2xl font-bold">
