@@ -35,7 +35,7 @@ export default function Home() {
 
   return (
     <main className="gym-page flex flex-col gap-4">
-      <header className="gym-panel gym-hero gym-hero-home">
+      <header className="gym-panel gym-hero gym-hero-with-plate">
         <div className="gym-hero-plate" aria-hidden="true">
           <AppLogo />
         </div>

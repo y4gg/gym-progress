@@ -9,8 +9,9 @@
   --glass-inset: #ffffffb0;
   --shadow-near: #2129391c;
   --shadow-far: #25314a2b;
-  --well: #f5f6f9;
-  --well-shadow: #222b4216;
+  --well: #e6e9f1;
+  --well-focus: #d3d9e6;
+  --well-shadow: #27324a37;
   --metal-light: #fff;
   --metal-base: #aeb6c6;
   --metal-ink: #252b37;
@@ -28,8 +29,9 @@
   --glass-inset: #ffffff0e;
   --shadow-near: #05060b83;
   --shadow-far: #05060b9c;
-  --well: #161820;
-  --well-shadow: #0007;
+  --well: #101118;
+  --well-focus: #202638;
+  --well-shadow: #000a;
   --metal-light: #f5f7fc;
   --metal-base: #9da7bb;
   --metal-ink: #252b37;
@@ -46,7 +48,7 @@
     0 2px 5px var(--shadow-near),
     0 16px 30px -16px var(--shadow-far);
   --control-shadow: inset 0 1px var(--glass-inset), 0 2px 4px var(--shadow-near);
-  --well-inset: inset 0 2px 5px var(--well-shadow);
+  --well-inset: inset 0 4px 8px var(--well-shadow), inset 0 1px 2px var(--well-shadow);
   --metal:
     radial-gradient(ellipse at 24% 0%, #ffffffb0, transparent 65%),
     linear-gradient(155deg, var(--metal-light), var(--metal-base));
@@ -96,7 +98,7 @@
   border-radius: var(--radius-overlay);
 }
 
-.gym-hero-home {
+.gym-hero-with-plate {
   min-height: clamp(10.5rem, 31vw, 14.5rem);
   align-content: center;
 }
@@ -144,7 +146,7 @@
   filter: drop-shadow(0 2px #121621) drop-shadow(0 4px 5px #0a0d18);
 }
 
-.gym-hero-home::before {
+.gym-hero-with-plate::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -257,6 +259,15 @@
 .gym-well {
   background-color: var(--well);
   box-shadow: var(--well-inset);
+}
+
+.gym-well:focus-visible {
+  background-color: var(--well-focus);
+}
+
+.gym-well[aria-invalid="true"] {
+  --well: var(--danger-surface);
+  --well-focus: color-mix(in srgb, var(--danger-surface) 84%, var(--destructive));
 }
 
 .gym-stepper {

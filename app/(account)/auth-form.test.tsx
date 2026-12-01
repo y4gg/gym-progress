@@ -21,7 +21,16 @@ for (const name of [
   });
 }
 
-const signInSocial = mock(async () => ({ error: null }));
+type SignInResult = {
+  data: { url: string } | null;
+  error: { message: string } | null;
+};
+const signInSocial = mock(
+  async (): Promise<SignInResult> => ({
+    data: { url: "https://account.y4.gg/authorize" },
+    error: null,
+  }),
+);
 mock.module("@/lib/auth-client", () => ({
   authClient: { signIn: { social: signInSocial } },
 }));
@@ -43,5 +52,22 @@ test("login immediately starts interactive Y4 sign-in after a silent failure", a
     provider: "y4",
     callbackURL: "http://localhost:3000/",
     errorCallbackURL: "http://localhost:3000/login",
+    disableRedirect: true,
   });
+  expect(browser.location.href).toBe("https://account.y4.gg/authorize");
+});
+
+test("login shows a retry when Y4 sign-in cannot start", async () => {
+  signInSocial.mockImplementationOnce(async () => ({
+    data: null,
+    error: { message: "Y4 is unavailable" },
+  }));
+
+  const view = render(<AuthForm />);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+
+  expect(view.getByRole("status").textContent).toBe("Y4 is unavailable");
+  expect(view.getByRole("button", { name: "Try again" })).toBeDefined();
 });
