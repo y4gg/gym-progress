@@ -17,12 +17,11 @@ import { Button } from "@/components/ui/button";
 import { isOverviewPathname, isSettingsPathname } from "@/lib/app-routes";
 import { authClient } from "@/lib/auth-client";
 import { useStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
 import { WorkoutIcon } from "@/components/workout-icon";
 import { markSignedOut } from "@/lib/auth-redirect";
 
 const linkClassName =
-  "gym-nav-item gym-focus flex min-h-12 min-w-0 items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-semibold transition-colors";
+  "gym-nav-item gym-focus flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold";
 
 export type NavigationMenuProps = {
   pathname: string;
@@ -77,56 +76,47 @@ export function NavigationMenu({
         aria-label="Menu"
         className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-4 py-3"
       >
-        <AppLink
-          onNavigate={onNavigate}
-          href="/"
-          aria-current={pathname === "/" ? "page" : undefined}
-          className={cn(
-            linkClassName,
-            pathname === "/" && "border-primary/30 bg-primary/10 text-primary",
-          )}
-        >
-          <Home className="size-5 shrink-0" aria-hidden="true" />
-          <span className="flex-1">Home</span>
-          <ChevronRight
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </AppLink>
-        <AppLink
-          onNavigate={onNavigate}
-          href="/overview"
-          aria-current={isOverview ? "page" : undefined}
-          className={cn(
-            linkClassName,
-            "mt-1",
-            isOverview && "border-primary/30 bg-primary/10 text-primary",
-          )}
-        >
-          <BarChart3 className="size-5 shrink-0" aria-hidden="true" />
-          <span className="flex-1">Overview</span>
-          <ChevronRight
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </AppLink>
-        <AppLink
-          onNavigate={onNavigate}
-          href="/settings"
-          aria-current={settingsActive ? "page" : undefined}
-          className={cn(
-            linkClassName,
-            "mt-1",
-            settingsActive && "border-primary/30 bg-primary/10 text-primary",
-          )}
-        >
-          <Settings className="size-5 shrink-0" aria-hidden="true" />
-          <span className="flex-1">Settings</span>
-          <ChevronRight
-            className="size-4 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </AppLink>
+        <div className="grid gap-1">
+          <AppLink
+            onNavigate={onNavigate}
+            href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={linkClassName}
+          >
+            <Home className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Home</span>
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </AppLink>
+          <AppLink
+            onNavigate={onNavigate}
+            href="/overview"
+            aria-current={isOverview ? "page" : undefined}
+            className={linkClassName}
+          >
+            <BarChart3 className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Overview</span>
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </AppLink>
+          <AppLink
+            onNavigate={onNavigate}
+            href="/settings"
+            aria-current={settingsActive ? "page" : undefined}
+            className={linkClassName}
+          >
+            <Settings className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Settings</span>
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </AppLink>
+        </div>
 
         {workouts.length > 0 ? (
           <div className="mt-4">
@@ -145,11 +135,7 @@ export function NavigationMenu({
                       onNavigate={onNavigate}
                       href={`/w/${workout.id}?redirect=true`}
                       aria-current={active ? "page" : undefined}
-                      className={cn(
-                        linkClassName,
-                        active &&
-                          "border-primary/30 bg-primary/10 text-primary",
-                      )}
+                      className={linkClassName}
                     >
                       <WorkoutIcon
                         name={workout.icon}
