@@ -157,7 +157,7 @@ function WorkoutScreen({ id }: { id: string }) {
           <span className="wrap-anywhere">{workout.name}</span>
         </h1>
         {!sorting && (
-          <Button asChild className="gap-2 px-3 text-base">
+          <Button asChild>
             <Link href={`/w/${workout.id}/create`}>
               <Plus aria-hidden="true" />
               Create exercise

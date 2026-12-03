@@ -26,7 +26,7 @@ export default function Home() {
           {hydrated && (
             <CreateWorkoutDialog
               trigger={
-                <Button className="mt-4 h-11 gap-2 px-3 text-base" type="button">
+                <Button className="mt-4" type="button">
                   <Plus aria-hidden="true" />
                   Create workout
                 </Button>
