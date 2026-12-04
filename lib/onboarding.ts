@@ -1,0 +1,37 @@
+const completedThisVisit = new Set<string>();
+const listeners = new Set<() => void>();
+
+export function getOnboardingStorageKey(userId: string) {
+  // Keep the installed tour's completion records when onboarding expands to browsers.
+  return `gym-ladder-pwa-onboarding-1:${userId}`;
+}
+
+export function hasCompletedOnboarding(userId: string) {
+  const key = getOnboardingStorageKey(userId);
+  if (completedThisVisit.has(key)) return true;
+  try {
+    return localStorage.getItem(key) === "complete";
+  } catch {
+    return false;
+  }
+}
+
+export function completeOnboarding(userId: string) {
+  const key = getOnboardingStorageKey(userId);
+  completedThisVisit.add(key);
+  try {
+    localStorage.setItem(key, "complete");
+  } catch {
+    // Keep completion for this visit when storage is unavailable.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribeToOnboarding(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
