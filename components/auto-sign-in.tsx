@@ -1,32 +1,45 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { useAppPathname } from "@/components/app-navigation";
-import { isLocalAppPathname } from "@/lib/app-routes";
+import { isLocalAppPathname, y4AutoSignInReturnParam } from "@/lib/app-routes";
 import { authClient } from "@/lib/auth-client";
 import {
-  beginAutoSignIn,
-  clearSignInMarkers,
+  canAutoSignIn,
+  clearSignedOutMarker,
   startY4SignIn,
 } from "@/lib/auth-redirect";
 
 export function AutoSignIn() {
   const pathname = useAppPathname();
   const { data: session, error, isPending } = authClient.useSession();
+  const attempted = useRef(false);
 
   useEffect(() => {
+    if (!isLocalAppPathname(pathname)) return;
+
+    const location = new URL(window.location.href);
+    if (location.searchParams.has(y4AutoSignInReturnParam)) {
+      attempted.current = true;
+      location.searchParams.delete(y4AutoSignInReturnParam);
+      window.history.replaceState(null, "", location);
+    }
+
     if (session) {
-      clearSignInMarkers(session.session.id);
+      clearSignedOutMarker(session.session.id);
       return;
     }
-    if (error || isPending || !isLocalAppPathname(pathname)) return;
+    if (error || isPending) return;
 
     let active = true;
     async function signInSilently() {
-      if (!navigator.onLine || !beginAutoSignIn()) return;
+      if (!navigator.onLine || attempted.current || !canAutoSignIn()) return;
+      attempted.current = true;
 
       const current = new URL(window.location.href);
+      const callbackURL = new URL(current);
+      callbackURL.searchParams.set(y4AutoSignInReturnParam, "1");
       const fallback = new URL("/login/return", current);
       fallback.searchParams.set(
         "returnTo",
@@ -35,7 +48,7 @@ export function AutoSignIn() {
 
       try {
         const url = await startY4SignIn({
-          callbackURL: current,
+          callbackURL,
           errorCallbackURL: fallback,
           silent: true,
         });

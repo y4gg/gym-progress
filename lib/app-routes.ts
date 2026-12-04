@@ -1,3 +1,5 @@
+export const y4AutoSignInReturnParam = "y4AutoSignIn";
+
 export function isOverviewPathname(pathname: string) {
   return pathname === "/overview" || pathname === "/overview/";
 }

@@ -100,10 +100,11 @@ test("an interactive callback failure waits for the user to retry", async () => 
   expect(signInSocial).toHaveBeenCalledTimes(1);
 });
 
-test("auto sign-in waits for the app session and attempts Y4 once per tab", async () => {
+test("auto sign-in can retry a failed check on reload in the same tab", async () => {
   pathname = "/e/bench/logs";
   const returnTo = `${pathname}?select=1#recent`;
   browser.location.href = `${origin}${returnTo}`;
+  browser.sessionStorage.setItem("gym-progress:auto-sign-in", "1");
   isPending = true;
   const view = render(<StrictMode><AutoSignIn /></StrictMode>);
   expect(signInSocial).not.toHaveBeenCalled();
@@ -113,7 +114,7 @@ test("auto sign-in waits for the app session and attempts Y4 once per tab", asyn
   await waitFor(() => expect(browser.location.href).toBe(authorizeURL));
   expect(signInSocial).toHaveBeenCalledWith({
     provider: "y4",
-    callbackURL: `${origin}${returnTo}`,
+    callbackURL: `${origin}${pathname}?select=1&y4AutoSignIn=1#recent`,
     errorCallbackURL: `${origin}/login/return?returnTo=${encodeURIComponent(returnTo)}`,
     disableRedirect: true,
     additionalParams: { prompt: "none" },
@@ -124,19 +125,28 @@ test("auto sign-in waits for the app session and attempts Y4 once per tab", asyn
     `${origin}/login/return?returnTo=${encodeURIComponent(returnTo)}&error=login_required`,
   ));
   expect(response.status).toBe(303);
-  expect(response.headers.get("Location")).toBe(returnTo);
-  browser.location.href = `${origin}${returnTo}`;
-  render(<AutoSignIn />);
+  const returnedPath = response.headers.get("Location");
+  expect(returnedPath).toBe(`${pathname}?select=1&y4AutoSignIn=1#recent`);
+  browser.location.href = `${origin}${returnedPath}`;
+  isPending = true;
+  const returned = render(<StrictMode><AutoSignIn /></StrictMode>);
+  isPending = false;
+  returned.rerender(<StrictMode><AutoSignIn /></StrictMode>);
   await new Promise((resolve) => setTimeout(resolve, 10));
   expect(signInSocial).toHaveBeenCalledTimes(1);
   expect(browser.location.href).toBe(`${origin}${returnTo}`);
+
+  returned.unmount();
+  render(<AutoSignIn />);
+  await waitFor(() => expect(browser.location.href).toBe(authorizeURL));
+  expect(signInSocial).toHaveBeenCalledTimes(2);
 });
 
 test("a callback failure can only return to a local app screen", () => {
   const response = returnFromY4(new Request(
     `${origin}/login/return?returnTo=%2F%2Fother.example%2Foverview&error=login_required`,
   ));
-  expect(response.headers.get("Location")).toBe("/");
+  expect(response.headers.get("Location")).toBe("/?y4AutoSignIn=1");
 });
 
 test("auto sign-in keeps the offline app open until the connection returns", async () => {

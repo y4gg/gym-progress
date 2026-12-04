@@ -1,4 +1,4 @@
-import { isLocalAppPathname } from "@/lib/app-routes";
+import { isLocalAppPathname, y4AutoSignInReturnParam } from "@/lib/app-routes";
 
 export function GET(request: Request) {
   const url = new URL(request.url);
@@ -7,11 +7,15 @@ export function GET(request: Request) {
     ? new URL(returnTo, url)
     : null;
   const location = destination?.origin === url.origin && isLocalAppPathname(destination.pathname)
-    ? `${destination.pathname}${destination.search}${destination.hash}`
-    : "/";
+    ? destination
+    : new URL("/", url);
+  location.searchParams.set(y4AutoSignInReturnParam, "1");
 
   return new Response(null, {
     status: 303,
-    headers: { Location: location, "Cache-Control": "no-store" },
+    headers: {
+      Location: `${location.pathname}${location.search}${location.hash}`,
+      "Cache-Control": "no-store",
+    },
   });
 }

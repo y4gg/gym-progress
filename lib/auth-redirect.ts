@@ -1,7 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 
 const signedOutMarker = "gym-progress:signed-out";
-const autoSignInMarker = "gym-progress:auto-sign-in";
 
 export function markSignedOut(sessionId: string) {
   try {
@@ -11,31 +10,23 @@ export function markSignedOut(sessionId: string) {
   }
 }
 
-export function clearSignInMarkers(sessionId: string) {
+export function clearSignedOutMarker(sessionId: string) {
   try {
     // A cached copy of the session that just signed out must not re-enable SSO.
     if (window.localStorage.getItem(signedOutMarker) === sessionId) return;
     window.localStorage.removeItem(signedOutMarker);
     window.sessionStorage.removeItem(signedOutMarker);
-    window.sessionStorage.removeItem(autoSignInMarker);
   } catch {
     // Storage is optional for explicit sign-in.
   }
 }
 
-export function beginAutoSignIn() {
+export function canAutoSignIn() {
   try {
-    if (
-      window.localStorage.getItem(signedOutMarker) ||
-      window.sessionStorage.getItem(signedOutMarker) ||
-      window.sessionStorage.getItem(autoSignInMarker)
-    ) {
-      return false;
-    }
-    window.sessionStorage.setItem(autoSignInMarker, "1");
-    return true;
+    return !window.localStorage.getItem(signedOutMarker) &&
+      !window.sessionStorage.getItem(signedOutMarker);
   } catch {
-    // Without a marker, the provider round trip could keep repeating.
+    // Keep explicit sign-out effective when browser storage is unavailable.
     return false;
   }
 }
