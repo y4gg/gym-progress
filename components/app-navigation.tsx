@@ -48,7 +48,7 @@ const OfflineNavigationContext = createContext<OfflineNavigation | null>(null);
 const offlineNavigation: OfflineNavigation = {
   navigate(destination, { replace = false, scroll = true } = {}) {
     const url = new URL(destination, window.location.href);
-    // Account pages need a server document once the connection returns.
+    // Sign-in pages need a server document once the connection returns.
     if (url.origin !== window.location.origin || !isLocalAppPathname(url.pathname)) {
       window.location[replace ? "replace" : "assign"](url.href);
       return;

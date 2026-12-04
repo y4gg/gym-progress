@@ -1,31 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import {
-  AppLink as Link,
-  useAppPathname,
-  useAppRouter,
-} from "@/components/app-navigation";
-import {
-  ArrowLeft,
-  BarChart3,
-  Home,
-  LogOut,
-  Plus,
-  Settings,
-} from "lucide-react";
-import { toast } from "sonner";
+import { AppLink as Link, useAppPathname } from "@/components/app-navigation";
+import { ArrowLeft, BarChart3, Home, Plus } from "lucide-react";
 
 import { CreateWorkoutDialog } from "@/components/create-workout-dialog";
 import { AppLogo } from "@/components/app-logo";
 import { Launchpad } from "@/components/launchpad";
 import { NavigationMenu } from "@/components/navigation-menu";
 import { Button } from "@/components/ui/button";
-import { isOverviewPathname, isSettingsPathname } from "@/lib/app-routes";
+import { isOverviewPathname } from "@/lib/app-routes";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { authClient } from "@/lib/auth-client";
-import { markSignedOut } from "@/lib/auth-redirect";
 
 type NavLinkProps = {
   active?: boolean;
@@ -71,58 +57,6 @@ function getWorkoutId(pathname: string) {
 function getExerciseId(pathname: string) {
   const match = pathname.match(/^\/e\/([^/]+)/);
   return match?.[1];
-}
-
-function isAccountPath(pathname: string) {
-  return (
-    pathname === "/account" ||
-    pathname === "/login" ||
-    pathname === "/register" ||
-    pathname.startsWith("/register/")
-  );
-}
-
-function AccountPageAction() {
-  const router = useAppRouter();
-  const [isSigningOut, setIsSigningOut] = useState(false);
-
-  async function handleSignOut() {
-    setIsSigningOut(true);
-
-    try {
-      const result = await authClient.signOut();
-
-      if (result.error) {
-        toast.error(result.error.message ?? "Sign out failed.");
-        return;
-      }
-
-      useStore.getState().clearData();
-      markSignedOut();
-      toast.success("Signed out.");
-      router.push("/");
-      router.refresh();
-    } catch {
-      toast.error("Sign out failed.");
-    } finally {
-      setIsSigningOut(false);
-    }
-  }
-
-  const label = isSigningOut ? "Signing out" : "Sign out";
-  return (
-    <Button
-      aria-label={label}
-      className={pageActionClassName}
-      disabled={isSigningOut}
-      onClick={handleSignOut}
-      size="icon"
-      title={label}
-      type="button"
-    >
-      <LogOut aria-hidden="true" className="size-6" />
-    </Button>
-  );
 }
 
 function PageAction({ pathname }: { pathname: string }) {
@@ -177,15 +111,7 @@ function PageAction({ pathname }: { pathname: string }) {
     );
   }
 
-  if (isAccountPath(pathname)) {
-    return <AccountPageAction />;
-  }
-
-  return (
-    <PageActionLink href="/account" label="Account">
-      <Settings aria-hidden="true" className="size-6" />
-    </PageActionLink>
-  );
+  return null;
 }
 
 export function AppNavbar() {
@@ -193,9 +119,7 @@ export function AppNavbar() {
   const session = authClient.useSession();
   const isOverview = isOverviewPathname(pathname);
   const showPageAction =
-    !isOverview &&
-    !isSettingsPathname(pathname) &&
-    (!isAccountPath(pathname) || (!session.isPending && Boolean(session.data)));
+    pathname === "/" || Boolean(getWorkoutId(pathname) || getExerciseId(pathname));
 
   if (pathname === "/offline") return null;
 

@@ -52,9 +52,10 @@ stays on this device. Losing a connection does not make you wait for a network
 request to time out, even if the browser still reports that it is online.
 
 Workouts, logs, and pending sync changes stay in this browser's local storage.
-Signed-in accounts resume syncing when the connection returns. Sign-in and account
-management require a connection. Connection and sync status appear under
-**Settings → Data & sync**. Syncing resumes automatically when you reconnect.
+Signed-in accounts resume syncing when the connection returns. Gym Ladder checks
+for an existing Y4 Account session when you open the app online. Use the profile
+menu in the sidebar or mobile menu to manage your Y4 Account or sign out of
+Gym Ladder. Connection and sync status appear under **Settings → Data & sync**.
 
 Offline support requires HTTPS or localhost and a browser with service worker
 support. It runs in production builds only. Use `bun run build` and `bun run start`

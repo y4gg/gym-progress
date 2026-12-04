@@ -18,7 +18,8 @@ export const auth = betterAuth({
     schema,
   }),
   emailAndPassword: { enabled: false },
-  user: { deleteUser: { enabled: true } },
+  disabledPaths: ["/delete-user", "/delete-user/callback"],
+  onAPIError: { errorURL: "/login" },
   plugins: [
     genericOAuth({
       config: [

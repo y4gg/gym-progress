@@ -11,8 +11,17 @@ for (const name of [
   "localStorage",
   "HTMLElement",
   "HTMLFormElement",
+  "HTMLInputElement",
+  "Element",
   "Node",
+  "NodeFilter",
+  "DocumentFragment",
+  "MutationObserver",
+  "CustomEvent",
   "Event",
+  "PointerEvent",
+  "ResizeObserver",
+  "getComputedStyle",
 ] as const) {
   Object.defineProperty(globalThis, name, {
     configurable: true,
@@ -22,7 +31,13 @@ for (const name of [
 
 let segment = "offline";
 let serverPathname = "/offline";
+const signedInSession = {
+  session: { id: "gym-session" },
+  user: { id: "gym-user", name: "Alex Rivera", email: "alex@example.com" },
+};
+let session: typeof signedInSession | null = null;
 const router = { push: mock(), replace: mock(), refresh: mock() };
+const signOut = mock(async () => ({ error: null }));
 mock.module("next/navigation", () => ({
   useSelectedLayoutSegment: () => segment,
   usePathname: () => serverPathname,
@@ -31,7 +46,7 @@ mock.module("next/navigation", () => ({
 }));
 mock.module("@/lib/use-store-hydrated", () => ({ useStoreHydrated: () => true }));
 mock.module("@/lib/auth-client", () => ({
-  authClient: { useSession: () => ({ data: null, isPending: false }) },
+  authClient: { useSession: () => ({ data: session, isPending: false }), signOut },
 }));
 mock.module("@/components/screens/home", () => ({
   default: () => <p>Workouts screen</p>,
@@ -66,7 +81,7 @@ mock.module("next/link", () => ({
   ),
 }));
 
-const { act, cleanup, fireEvent, render, within } =
+const { act, cleanup, fireEvent, render, waitFor, within } =
   await import("@testing-library/react");
 const { AppLink, AppNavigation, useAppPathname, useAppRouter, useAppSearchParams } =
   await import("./app-navigation");
@@ -96,7 +111,9 @@ function RouterControls() {
 beforeEach(() => {
   segment = "offline";
   serverPathname = "/offline";
+  session = null;
   browser.history.replaceState(null, "", "/offline");
+  browser.localStorage.clear();
   Object.defineProperty(browser.navigator, "onLine", {
     configurable: true,
     value: true,
@@ -104,6 +121,7 @@ beforeEach(() => {
   router.push.mockClear();
   router.replace.mockClear();
   router.refresh.mockClear();
+  signOut.mockClear();
   useStore.getState().clearData();
   useStore.setState({ weightUnit: "kg" });
 });
@@ -126,16 +144,16 @@ test("offline workout links keep their query and update the visible pathname", (
   expect(router.push).not.toHaveBeenCalled();
 });
 
-test("account links leave the offline shell so the server can render them after reconnecting", () => {
+test("sign-in links leave the offline shell so the server can render them after reconnecting", () => {
   const assign = spyOn(browser.location, "assign").mockImplementation(() => {});
   const view = render(
     <AppNavigation>
-      <AppLink href="/login?next=%2Faccount">Login</AppLink>
+      <AppLink href="/login?returnTo=%2Foverview">Sign in</AppLink>
     </AppNavigation>,
   );
   fireEvent.click(view.getByRole("link"));
   expect(assign).toHaveBeenCalledWith(
-    "http://localhost:3000/login?next=%2Faccount",
+    "http://localhost:3000/login?returnTo=%2Foverview",
   );
   expect(browser.location.pathname).toBe("/offline");
 });
@@ -183,9 +201,9 @@ test("the offline router preserves replacement and scroll behavior", () => {
   expect(browser.location.pathname).toBe("/e/bench");
 });
 
-test("the account router preserves navigation options", () => {
+test("the sign-in router preserves navigation options", () => {
   segment = "(account)";
-  serverPathname = "/account";
+  serverPathname = "/login";
   const view = render(
     <AppNavigation>
       <RouterControls />
@@ -248,18 +266,18 @@ test.each([true, false])(
   },
 );
 
-test("account pages keep their server-rendered screen", () => {
+test("the sign-in page keeps its server-rendered screen", () => {
   segment = "(account)";
-  serverPathname = "/account";
-  browser.history.replaceState(null, "", "/account");
+  serverPathname = "/login";
+  browser.history.replaceState(null, "", "/login");
   const view = render(
     <AppNavigation>
       <AppScreen>
-        <p>Account screen</p>
+        <p>Sign-in screen</p>
       </AppScreen>
     </AppNavigation>,
   );
-  expect(view.getByText("Account screen")).toBeTruthy();
+  expect(view.getByText("Sign-in screen")).toBeTruthy();
 });
 
 test("the icon-only page action sits outside both navigation areas and hides on settings", () => {
@@ -284,6 +302,31 @@ test("the icon-only page action sits outside both navigation areas and hides on 
   expect(sidebar.getByRole("navigation", { name: "Menu" })).toBe(menu);
   expect(view.getByRole("navigation", { name: "Primary" })).toBe(primary);
   expect(view.queryByRole("button", { name: "Create workout" })).toBeNull();
+});
+
+test.each(["sidebar", "mobile menu"])("the %s profile opens account actions", async (placement) => {
+  session = signedInSession;
+  useStore.setState({ syncUserId: signedInSession.user.id });
+  const view = render(<AppNavigation><AppNavbar /></AppNavigation>);
+  let container = view.getByRole("complementary", { name: "Sidebar" });
+  if (placement === "mobile menu") {
+    fireEvent.click(view.getByRole("button", { name: "Menu" }));
+    container = view.getByRole("dialog", { name: "Gym Ladder / Menu" });
+  }
+
+  const profile = within(container).getByRole("button", { name: /Alex Rivera/ });
+  expect(profile.textContent).toContain("alex@example.com");
+  fireEvent.keyDown(profile, { key: "Enter" });
+  const actions = await within(container).findByRole("menu");
+  expect(within(actions).getAllByRole("menuitem")).toHaveLength(2);
+  expect(within(actions).getByRole("menuitem", { name: "Manage Y4 Account" }).getAttribute("href"))
+    .toBe("https://account.y4.gg/");
+
+  fireEvent.click(within(actions).getByRole("menuitem", { name: "Sign out" }));
+  await waitFor(() => expect(useStore.getState().syncUserId).toBeNull());
+  expect(signOut).toHaveBeenCalledWith({ disableRedirect: true });
+  expect(browser.localStorage.getItem("gym-progress:signed-out")).toBe("gym-session");
+  expect(view.queryByRole("dialog", { name: "Gym Ladder / Menu" })).toBeNull();
 });
 
 test("settings and their detail pages open locally for an offline guest", () => {
@@ -311,7 +354,7 @@ test("settings and their detail pages open locally for an offline guest", () => 
   fireEvent.click(view.getByRole("link", { name: "Data & sync" }));
   expect(view.getByText("Offline")).toBeTruthy();
   expect(view.getByText("Saved on this device")).toBeTruthy();
-  expect(view.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/login");
+  expect(within(view.getByRole("main")).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/login");
   expect(assign).not.toHaveBeenCalled();
   expect(router.push).not.toHaveBeenCalled();
 });

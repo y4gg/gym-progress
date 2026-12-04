@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { AppLink, useAppPathname } from "@/components/app-navigation";
 import { Button } from "@/components/ui/button";
-import { SyncStatus } from "@/components/sync-status";
 import Home from "@/components/screens/home";
 import Overview from "@/components/screens/overview";
 import Workout from "@/components/screens/workout";
@@ -23,7 +22,7 @@ import { useStoreHydrated } from "@/lib/use-store-hydrated";
 export function AppScreen({ children }: { children: ReactNode }) {
   const pathname = useAppPathname();
   // Native history changes the URL without fetching a new Next page. Render
-  // local screens from that URL while account pages keep their server content.
+  // local screens from that URL while sign-in pages keep their server content.
   return isLocalAppPathname(pathname) ? <OfflineApp /> : children;
 }
 
@@ -84,18 +83,13 @@ export function OfflineApp() {
         <h1 className="text-2xl font-bold">
           {isWorkoutRoute ? "Not saved on this device" : "Connection required"}
         </h1>
-        {pathname === "/account" && <SyncStatus />}
         <p className="text-muted-foreground">
           {isWorkoutRoute
             ? "This workout or exercise is unavailable. Your other saved workouts are ready to use."
-            : "Connect to the internet to sign in or manage your account. You can keep tracking workouts offline."}
+            : "Connect to the internet to sign in. You can keep tracking workouts offline."}
         </p>
         <Button asChild>
-          {pathname === "/account" ? (
-            <AppLink href="/settings">Back to settings</AppLink>
-          ) : (
-            <AppLink href="/">Go to workouts</AppLink>
-          )}
+          <AppLink href="/">Go to workouts</AppLink>
         </Button>
       </main>
     );
