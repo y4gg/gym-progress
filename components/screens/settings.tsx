@@ -10,7 +10,6 @@ import {
   Palette,
   RotateCcw,
   Sun,
-  UserRound,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useTheme } from "next-themes";
@@ -65,16 +64,6 @@ export default function Settings() {
       detail: hasAccount ? <SyncStatus /> : "Saved on this device",
     },
   ];
-  if (hasAccount) {
-    links.push({
-      href: "/account",
-      title: "Account",
-      icon: UserRound,
-      detailId: "account-summary",
-      detail: "Managed by Y4 Account",
-    });
-  }
-
   return (
     <SettingsLayout title="Settings" back={false}>
       <nav aria-label="Settings" className="grid gap-2">

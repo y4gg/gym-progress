@@ -9,7 +9,6 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
-    "test:account": "bun test components/account/delete-account-dialog.test.tsx",
     "test:auth": "bun test \"app/(account)/auth-form.test.tsx\"",
     "test:exercise": "bun test components/screens/exercise.test.tsx && bun test components/screens/exercise-logs.test.tsx && bun test lib/exercise-history.test.ts",
     "test:launchpad": "bun test components/use-launchpad-gestures.test.tsx",
