@@ -299,6 +299,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
             />
             <Button
               aria-label="Next set"
+              data-onboarding-target="track-set"
               className="h-14 gap-1.5 px-3 text-base font-semibold"
               onClick={handleNextSet}
               type="button"

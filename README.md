@@ -31,12 +31,12 @@ exercises default to the dumbbell.
 
 Choose **Install Gym Ladder** from **Settings** in the menu. Supported browsers show a
 native install prompt; iPhone and iPad users get Safari Home Screen instructions.
-On desktop, Home opens a practice workout for new profiles. Follow the sidebar
-to open the workout, log a practice set, and see how it contributes to Overview.
-Practice sets stay in the tour. The installed mobile app opens a swipe-menu and
-offline tracking tutorial. In either experience, you can skip onboarding or
-choose **Replay onboarding** in Settings. Gym Ladder remembers each tour's
-completion per profile on this device.
+On desktop, Home guides new profiles through creating a workout and adding an
+exercise. The tour highlights the controls on each screen and advances as you
+use them. The installed mobile app opens a swipe-menu and offline tracking
+tutorial. In either experience, you can skip onboarding or choose **Replay
+onboarding** in Settings. Gym Ladder remembers each tour's completion per
+profile on this device.
 
 Run `bun run test:pwa` to check onboarding and installation behavior. For actual
 installation and offline testing, use a production build over HTTPS or localhost.

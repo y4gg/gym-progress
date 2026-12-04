@@ -4,7 +4,8 @@ const listeners = new Set<() => void>();
 export type OnboardingTour = "desktop" | "pwa";
 
 export function getOnboardingStorageKey(userId: string, tour: OnboardingTour) {
-  return `gym-ladder-${tour}-onboarding-1:${userId}`;
+  const version = tour === "desktop" ? 2 : 1;
+  return `gym-ladder-${tour}-onboarding-${version}:${userId}`;
 }
 
 export function hasCompletedOnboarding(userId: string, tour: OnboardingTour) {

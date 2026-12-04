@@ -10,10 +10,12 @@ import { useStoreHydrated } from "@/lib/use-store-hydrated";
 import { ChevronRight, Dumbbell, Edit, Plus } from "lucide-react";
 import { WorkoutIcon } from "@/components/workout-icon";
 import { AppLogo } from "@/components/app-logo";
+import { useDesktopOnboarding } from "@/components/onboarding-context";
 
 export default function Home() {
   const workouts = useStore((state) => state.workouts);
   const hydrated = useStoreHydrated();
+  const onboarding = useDesktopOnboarding();
 
   return (
     <main className="gym-page flex flex-col gap-4">
@@ -26,7 +28,7 @@ export default function Home() {
           {hydrated && (
             <CreateWorkoutDialog
               trigger={
-                <Button className="mt-4" type="button">
+                <Button className="mt-4" type="button" data-onboarding-target="create-workout">
                   <Plus aria-hidden="true" />
                   Create workout
                 </Button>
@@ -47,6 +49,7 @@ export default function Home() {
         <div className="gym-row flex min-h-18 items-center gap-1 p-2" key={workout.id}>
           <Link
             aria-label={workout.name}
+            data-onboarding-target={onboarding?.workoutId === workout.id ? "open-workout" : undefined}
             className="gym-row-link gym-focus flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-2"
             href={`/w/${workout.id}`}
           >

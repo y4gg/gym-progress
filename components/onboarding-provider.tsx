@@ -1,9 +1,13 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { useAppPathname } from "@/components/app-navigation";
+import { useAppPathname, useAppRouter } from "@/components/app-navigation";
 import { DesktopOnboarding } from "@/components/desktop-onboarding";
-import { OnboardingContext } from "@/components/onboarding-context";
+import {
+  DesktopOnboardingContext,
+  OnboardingContext,
+  type DesktopOnboardingStep,
+} from "@/components/onboarding-context";
 import { useStandalonePwa } from "@/components/pwa-install-button";
 import { PwaOnboarding } from "@/components/pwa-onboarding";
 import { authClient } from "@/lib/auth-client";
@@ -13,11 +17,27 @@ import {
   completeOnboarding,
   hasCompletedOnboarding,
   subscribeToOnboarding,
-  type OnboardingTour,
 } from "@/lib/onboarding";
 
 const serverSnapshot = () => true;
 const desktopQuery = "(min-width: 64rem)";
+
+type DesktopRun = { userId: string; workoutId?: string; exerciseId?: string };
+
+function getDesktopStep(
+  pathname: string,
+  workoutId?: string,
+  exerciseId?: string,
+): DesktopOnboardingStep | null {
+  if (pathname === "/" || pathname === "/offline") {
+    return workoutId ? "open-workout" : "create-workout";
+  }
+  if (!workoutId) return null;
+  if (pathname === `/w/${workoutId}`) return exerciseId ? "open-exercise" : "create-exercise";
+  if (pathname === `/w/${workoutId}/create`) return "exercise-form";
+  if (exerciseId && pathname === `/e/${exerciseId}`) return "track-set";
+  return null;
+}
 
 function subscribeToDesktop(listener: () => void) {
   const media = window.matchMedia(desktopQuery);
@@ -36,6 +56,7 @@ function subscribeToConnection(listener: () => void) {
 
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const pathname = useAppPathname();
+  const router = useAppRouter();
   const session = authClient.useSession();
   const hydrated = useStoreHydrated();
   const savedUserId = useStore((state) => state.syncUserId);
@@ -61,32 +82,70 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     () => !tour || hasCompletedOnboarding(userId, tour),
     serverSnapshot,
   );
-  const [replayTour, setReplayTour] = useState<OnboardingTour | null>(null);
+  const [replayPwa, setReplayPwa] = useState(false);
+  const [desktopRun, setDesktopRun] = useState<DesktopRun | null>(null);
+  const currentRun = desktopRun?.userId === userId ? desktopRun : null;
+  const workout = useStore((state) =>
+    currentRun?.workoutId ? state.getWorkoutById(currentRun.workoutId) : undefined,
+  );
+  const exercise = workout?.exercises.find(({ id }) => id === currentRun?.exerciseId);
   const isHome = pathname === "/" || pathname === "/offline";
   const sessionReady = !online || !session.isPending;
   // Initial sync populates the workouts before assigning the store to the account.
   const profileReady = !online || !accountId || accountId === savedUserId;
-  const showAutomatically =
-    hydrated &&
-    !completed &&
-    sessionReady &&
-    (desktop
-      ? isHome && profileReady && !hasTrainingData
-      : isHome || /^\/(w|e)\//.test(pathname));
-  const Tour = desktop ? DesktopOnboarding : PwaOnboarding;
+  const showAutomatically = hydrated && !completed && sessionReady;
+  const startDesktop = showAutomatically && isHome && profileReady && !hasTrainingData;
+  const step = desktop && (currentRun || startDesktop)
+    ? getDesktopStep(pathname, workout?.id, exercise?.id)
+    : null;
+  const showPwa = tour === "pwa" &&
+    (replayPwa || (showAutomatically && (isHome || /^\/(w|e)\//.test(pathname))));
+
+  function replay() {
+    if (desktop) {
+      setDesktopRun({ userId });
+      if (!isHome) router.push("/");
+    } else {
+      setReplayPwa(true);
+    }
+  }
+
+  function finishDesktop() {
+    completeOnboarding(userId, "desktop");
+    setDesktopRun(null);
+  }
+
+  const desktopGuide = step ? {
+    step,
+    workoutId: workout?.id,
+    exerciseId: exercise?.id,
+    onWorkoutCreated: (id: string) => setDesktopRun({ userId, workoutId: id }),
+    onExerciseCreated: (id: string) => setDesktopRun({ userId, workoutId: workout?.id, exerciseId: id }),
+    finish: finishDesktop,
+  } : null;
 
   return (
-    <OnboardingContext.Provider value={hydrated && tour ? () => setReplayTour(tour) : null}>
-      {tour && (replayTour === tour || showAutomatically) ? (
-        <Tour
+    <OnboardingContext.Provider value={hydrated && tour ? replay : null}>
+      {showPwa ? (
+        <PwaOnboarding
           key={userId}
           onComplete={() => {
-            completeOnboarding(userId, tour);
-            setReplayTour(null);
+            completeOnboarding(userId, "pwa");
+            setReplayPwa(false);
           }}
         />
       ) : (
-        children
+        <DesktopOnboardingContext.Provider value={desktopGuide}>
+          {children}
+          {step && (
+            <DesktopOnboarding
+              key={step}
+              step={step}
+              loggingEnabled={exercise?.logging ?? true}
+              onComplete={finishDesktop}
+            />
+          )}
+        </DesktopOnboardingContext.Provider>
       )}
     </OnboardingContext.Provider>
   );

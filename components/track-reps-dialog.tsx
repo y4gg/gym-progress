@@ -27,7 +27,7 @@ export function TrackRepsDialog({
   open,
 }: {
   defaultReps: number;
-  exercise: Pick<Exercise, "name">;
+  exercise: Exercise;
   onConfirm: (reps: number) => void;
   onSkip: () => void;
   open: boolean;

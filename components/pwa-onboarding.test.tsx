@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { Window } from "happy-dom";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 
 const browser = new Window({ url: "http://localhost:3000" });
 for (const name of [
@@ -49,10 +49,31 @@ browser.matchMedia = (query: string) =>
         ? mobile
         : originalMatchMedia(query);
 
+const pathListeners = new Set<() => void>();
+function subscribeToPath(listener: () => void) {
+  pathListeners.add(listener);
+  return () => pathListeners.delete(listener);
+}
+function navigate(to: string) {
+  pathname = to;
+  pathListeners.forEach((listener) => listener());
+}
+
 mock.module("@/components/app-navigation", () => ({
-  useAppPathname: () => pathname,
-  useAppRouter: () => ({ push: mock(), refresh: mock() }),
-  AppLink: () => null,
+  useAppPathname: () => useSyncExternalStore(subscribeToPath, () => pathname),
+  useAppRouter: () => ({ push: navigate, refresh: mock() }),
+  useAppSearchParams: () => new URLSearchParams(),
+  AppLink: ({ href, onNavigate, ...props }: ComponentProps<"a"> & { onNavigate?: () => void }) => (
+    <a
+      href={href}
+      {...props}
+      onClick={(event) => {
+        event.preventDefault();
+        onNavigate?.();
+        if (href) navigate(href);
+      }}
+    />
+  ),
 }));
 mock.module("@/lib/auth-client", () => ({
   authClient: {
@@ -69,10 +90,11 @@ mock.module("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: "dark", setTheme: mock() }),
 }));
 
-const { act, cleanup, fireEvent, render } =
+const { act, cleanup, fireEvent, render, waitFor, within } =
   await import("@testing-library/react");
 const { OnboardingProvider } = await import("./onboarding-provider");
 const { NavigationMenu } = await import("./navigation-menu");
+const { AppScreen } = await import("./offline-app");
 const { default: Settings } = await import("./screens/settings");
 const { PwaInstallProvider, PwaInstallButton } =
   await import("./pwa-install-button");
@@ -82,7 +104,7 @@ const { useStore } = await import("@/lib/store");
 function App({ children }: { children?: ReactNode }) {
   return (
     <PwaInstallProvider>
-      <OnboardingProvider>{children ?? <h1>Workouts</h1>}</OnboardingProvider>
+      <OnboardingProvider>{children ?? <AppScreen>{null}</AppScreen>}</OnboardingProvider>
     </PwaInstallProvider>
   );
 }
@@ -124,35 +146,87 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test("the desktop tour opens a workout, logs a practice set, and displays the result", () => {
+test("the desktop tour guides real workout and exercise creation, advancing after successful actions", async () => {
   desktop = true;
   const view = render(<App />);
-  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
-  expect((view.getByRole("button", { name: "Overview" }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(view.getByRole("button", { name: "Push day" }));
-  fireEvent.click(view.getByRole("button", { name: "Bench press" }));
-  fireEvent.click(view.getByRole("button", { name: "Log set" }));
-  expect(view.getByRole("dialog", { name: "Track reps?" })).toBeTruthy();
-  fireEvent.click(view.getByRole("button", { name: "No" }));
-  expect(view.getByRole("button", { name: "Log set" })).toBeTruthy();
-  fireEvent.click(view.getByRole("button", { name: "Log set" }));
-  fireEvent.click(view.getByRole("button", { name: "Increase reps for Bench press" }));
-  fireEvent.click(view.getByRole("button", { name: "Yes" }));
-  expect(view.getByText("9 reps logged")).toBeTruthy();
-  expect(view.getByText("2 of 3")).toBeTruthy();
-  fireEvent.click(view.getByRole("button", { name: "Overview" }));
-  expect(view.getByRole("heading", { name: "Overview" })).toBeTruthy();
-  expect(view.getByText("1 set · 60 kg × 9 reps")).toBeTruthy();
-  expect(view.getByText("540 kg")).toBeTruthy();
-  expect(useStore.getState().workouts).toHaveLength(0);
-  expect(useStore.getState().exerciseLogs).toHaveLength(0);
-  expect(useStore.getState().pendingSyncOperations).toHaveLength(0);
-  fireEvent.click(view.getByRole("button", { name: "Finish onboarding" }));
   expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
+  const createWorkout = view.getByRole("button", { name: "Create workout" });
+  expect(createWorkout.getAttribute("aria-describedby")).toBeTruthy();
+  fireEvent.click(createWorkout);
+  const dialog = within(view.getByRole("dialog", { name: "New workout" }));
+  expect(dialog.getByText("Give your workout a name, choose an icon, then select Create.")).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Create" }));
+  expect(useStore.getState().workouts).toHaveLength(0);
+  expect(dialog.getByRole("textbox", { name: "Workout name" })).toBeTruthy();
+
+  fireEvent.change(dialog.getByRole("textbox", { name: "Workout name" }), {
+    target: { value: "Push day" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "Create" }));
+  await waitFor(() => expect(view.getByRole("heading", { name: "Open your workout" })).toBeTruthy());
+  const workout = useStore.getState().workouts[0];
+  expect(workout.name).toBe("Push day");
+  fireEvent.click(view.getByRole("link", { name: "Push day" }));
+  expect(pathname).toBe(`/w/${workout.id}`);
+  expect(view.getByRole("heading", { name: "Add an exercise" })).toBeTruthy();
+
+  fireEvent.click(view.getByRole("link", { name: "Create exercise" }));
+  expect(view.getByRole("heading", { name: "Set up your exercise" })).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Create Exercise" }));
+  expect(useStore.getState().getWorkoutById(workout.id)?.exercises).toHaveLength(0);
+  expect(view.getByRole("heading", { name: "Set up your exercise" })).toBeTruthy();
+  fireEvent.change(view.getByRole("textbox", { name: "Exercise name" }), {
+    target: { value: "Bench press" },
+  });
+  fireEvent.click(view.getByRole("button", { name: "Create Exercise" }));
+  expect(view.getByRole("heading", { name: "Open your exercise" })).toBeTruthy();
+  fireEvent.click(view.getByRole("link", { name: "Bench press" }));
+  expect(view.getByRole("heading", { name: "Bench press" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Track your sets" })).toBeTruthy();
+  expect(useStore.getState().pendingSyncOperations.map(({ type }) => type)).toEqual(["addWorkout", "addExercise"]);
+  expect(useStore.getState().exerciseLogs).toHaveLength(0);
+
+  fireEvent.click(view.getByRole("button", { name: "Finish onboarding" }));
+  expect(view.getByRole("heading", { name: "Bench press" })).toBeTruthy();
+  expect(view.queryByRole("complementary", { name: "Desktop onboarding" })).toBeNull();
   expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!, "desktop"))).toBe("complete");
   expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!, "pwa"))).toBeNull();
-  view.unmount();
-  expect(render(<App />).getByRole("heading", { name: "Workouts" })).toBeTruthy();
+});
+
+test("canceling the workout dialog brings back the same onboarding step", async () => {
+  desktop = true;
+  const view = render(<App />);
+  fireEvent.click(view.getByRole("button", { name: "Create workout" }));
+  fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(view.getByRole("heading", { name: "Create a workout" })).toBeTruthy());
+  expect(useStore.getState().workouts).toHaveLength(0);
+  expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!, "desktop"))).toBeNull();
+});
+
+test("the spotlight and callout follow the workout button as it moves", async () => {
+  desktop = true;
+  let top = 220;
+  const original = HTMLElement.prototype.getBoundingClientRect;
+  const bounds = spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return this.dataset.onboardingTarget === "create-workout"
+      ? new browser.DOMRect(400, top, 120, 44)
+      : original.call(this);
+  });
+  try {
+    const view = render(<App />);
+    const spotlight = view.baseElement.querySelector<HTMLElement>('.fixed.pointer-events-none[aria-hidden="true"]')!;
+    const callout = view.getByRole("complementary", { name: "Desktop onboarding" });
+    expect(spotlight.hidden).toBe(false);
+    expect(spotlight.style.transform).toBe("translate(394px, 214px)");
+    expect(callout.style.transform).toBe("translate(538px, 220px)");
+
+    top = 174;
+    fireEvent.scroll(window);
+    await waitFor(() => expect(spotlight.style.transform).toBe("translate(394px, 168px)"));
+    expect(callout.style.transform).toBe("translate(538px, 174px)");
+  } finally {
+    bounds.mockRestore();
+  }
 });
 
 test("regular mobile browsers do not start a tour or show replay", () => {
@@ -205,16 +279,16 @@ test("guests can skip and replay the desktop tour from Settings", () => {
   userId = null;
   useStore.getState().setSyncUser(null);
   const view = render(<App />);
-  fireEvent.click(view.getByRole("button", { name: "Push day" }));
   fireEvent.click(view.getByRole("button", { name: "Skip onboarding" }));
   expect(browser.localStorage.getItem(getOnboardingStorageKey("guest", "desktop"))).toBe("complete");
 
   pathname = "/settings";
-  view.rerender(<App><Settings /></App>);
+  view.rerender(<App />);
   fireEvent.click(view.getByRole("button", { name: "Replay onboarding" }));
-  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
+  expect(pathname).toBe("/");
+  expect(view.getByRole("heading", { name: "Create a workout" })).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Skip onboarding" }));
-  expect(view.getByRole("heading", { name: "Settings" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
 });
 
 test("completion from the original installed tour is still scoped to the current account", () => {
@@ -226,7 +300,7 @@ test("completion from the original installed tour is still scoped to the current
     desktop = true;
     desktopMode.dispatchEvent(new browser.Event("change"));
   });
-  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Create a workout" })).toBeTruthy();
   act(() => {
     desktop = false;
     desktopMode.dispatchEvent(new browser.Event("change"));
@@ -249,14 +323,14 @@ test("desktop onboarding waits for local store hydration and initial sync", () =
   hydrated = false;
   useStore.getState().setSyncUser(null);
   const view = render(<App />);
-  expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
+  expect(view.queryByRole("heading", { name: "Create a workout" })).toBeNull();
 
   hydrated = true;
   view.rerender(<App />);
   expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
 
   act(() => useStore.getState().setSyncUser(userId));
-  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Create a workout" })).toBeTruthy();
 });
 
 test.each(["/login", "/w/push-day", "/e/bench-press", "/settings"])(
@@ -265,7 +339,7 @@ test.each(["/login", "/w/push-day", "/e/bench-press", "/settings"])(
     desktop = true;
     pathname = route;
     const view = render(<App />);
-    expect(view.queryByRole("heading", { name: "Open a workout" })).toBeNull();
+    expect(view.queryByRole("heading", { name: "Create a workout" })).toBeNull();
   },
 );
 
