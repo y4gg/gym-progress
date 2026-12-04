@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import Hydration from "@/components/hydration";
 import { AppNavbar } from "@/components/app-navbar";
+import { AutoSignIn } from "@/components/auto-sign-in";
 import { SyncProvider } from "@/components/sync-provider";
 import { AppNavigation } from "@/components/app-navigation";
 import { AppScreen } from "@/components/offline-app";
@@ -62,6 +63,7 @@ export default function RootLayout({
             <SyncProvider />
             <ServiceWorkerRegistration />
             <Suspense fallback={null}>
+              <AutoSignIn />
               <PwaInstallProvider>
                 <OnboardingProvider>
                   <div className="min-w-0 flex-1 lg:pl-72">

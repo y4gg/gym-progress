@@ -162,7 +162,7 @@ export function SyncProvider() {
     }
     if (!userId) {
       // A missing session must not discard unsynced local edits.
-      // Explicit sign-out and account deletion clear this device's data.
+      // Explicit sign-out clears this device's data.
       state.setSyncStatus(state.syncUserId ? "unauthorized" : "idle");
       return;
     }
