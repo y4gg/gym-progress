@@ -35,7 +35,7 @@ let hydrated = true;
 let testId = 0;
 const displayMode = browser.matchMedia("(display-mode: standalone)");
 Object.defineProperty(displayMode, "matches", { get: () => standalone });
-const desktopMode = browser.matchMedia("(min-width: 1024px)");
+const desktopMode = browser.matchMedia("(min-width: 64rem)");
 Object.defineProperty(desktopMode, "matches", { get: () => desktop });
 const mobile = browser.matchMedia("(max-width: 767px)");
 Object.defineProperty(mobile, "matches", { value: true });
@@ -43,7 +43,7 @@ const originalMatchMedia = browser.matchMedia.bind(browser);
 browser.matchMedia = (query: string) =>
   query === "(display-mode: standalone)"
     ? displayMode
-    : query === "(min-width: 1024px)"
+    : query === "(min-width: 64rem)"
       ? desktopMode
       : query === "(max-width: 767px)"
         ? mobile
@@ -124,32 +124,43 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test("first browser visit can choose and save units through the desktop tour", async () => {
+test("the desktop tour opens a workout, logs a practice set, and displays the result", () => {
   desktop = true;
   const view = render(<App />);
-  expect(view.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("Step 1 of 4");
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
-  expect(view.getByRole("heading", { name: "Choose your weight unit" })).toBeTruthy();
-  fireEvent.click(view.getByRole("radio", { name: "Pounds (lb)" }));
-  expect(useStore.getState().weightUnit).toBe("kg");
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
-  expect(view.getByRole("heading", { name: "Use the sidebar" })).toBeTruthy();
-  expect(view.queryByRole("button", { name: "Open menu" })).toBeNull();
-  fireEvent.click(view.getByRole("button", { name: "Back" }));
-  expect((view.getByRole("radio", { name: "Pounds (lb)" }) as HTMLInputElement).checked).toBe(true);
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
-  expect(view.getByText("Set 1, 135 lb × 8 reps")).toBeTruthy();
-  fireEvent.click(view.getByRole("button", { name: "Get started" }));
+  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
+  expect((view.getByRole("button", { name: "Overview" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(view.getByRole("button", { name: "Push day" }));
+  fireEvent.click(view.getByRole("button", { name: "Bench press" }));
+  fireEvent.click(view.getByRole("button", { name: "Log set" }));
+  expect(view.getByRole("dialog", { name: "Track reps?" })).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "No" }));
+  expect(view.getByRole("button", { name: "Log set" })).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Log set" }));
+  fireEvent.click(view.getByRole("button", { name: "Increase reps for Bench press" }));
+  fireEvent.click(view.getByRole("button", { name: "Yes" }));
+  expect(view.getByText("9 reps logged")).toBeTruthy();
+  expect(view.getByText("2 of 3")).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Overview" }));
+  expect(view.getByRole("heading", { name: "Overview" })).toBeTruthy();
+  expect(view.getByText("1 set · 60 kg × 9 reps")).toBeTruthy();
+  expect(view.getByText("540 kg")).toBeTruthy();
+  expect(useStore.getState().workouts).toHaveLength(0);
+  expect(useStore.getState().exerciseLogs).toHaveLength(0);
+  expect(useStore.getState().pendingSyncOperations).toHaveLength(0);
+  fireEvent.click(view.getByRole("button", { name: "Finish onboarding" }));
   expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
-  expect(useStore.getState().weightUnit).toBe("lb");
-  await act(async () => {
-    await useStore.persist.rehydrate();
-  });
-  expect(useStore.getState().weightUnit).toBe("lb");
-  expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!))).toBe("complete");
+  expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!, "desktop"))).toBe("complete");
+  expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!, "pwa"))).toBeNull();
   view.unmount();
   expect(render(<App />).getByRole("heading", { name: "Workouts" })).toBeTruthy();
+});
+
+test("regular mobile browsers do not start a tour or show replay", () => {
+  const view = render(<App />);
+  expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
+  pathname = "/settings";
+  view.rerender(<App><Settings /></App>);
+  expect(view.queryByRole("button", { name: "Replay onboarding" })).toBeNull();
 });
 
 test("the menu does not offer a duplicate replay control", () => {
@@ -167,63 +178,74 @@ test("the installed app runs the swipe tutorial and remembers completion", () =>
   standalone = true;
   const view = render(<App />);
   fireEvent.click(view.getByRole("button", { name: "Continue" }));
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
   swipeLeft(view.getByRole("heading", { name: "Open your menu" }));
   expect(view.getByRole("heading", { name: "You found your launchpad" })).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Close menu" }));
+  expect(view.getByRole("heading", { name: "Keep climbing, even offline" })).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Continue" }));
   expect(view.getByRole("heading", { name: "You’re all set" })).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Get started" }));
-  expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!))).toBe("complete");
+  expect(browser.localStorage.getItem(getOnboardingStorageKey(userId!, "pwa"))).toBe("complete");
   view.unmount();
   expect(render(<App />).getByRole("heading", { name: "Workouts" })).toBeTruthy();
 });
 
 test("the mobile menu tutorial works without a touch gesture", () => {
+  standalone = true;
   const view = render(<App />);
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
   fireEvent.click(view.getByRole("button", { name: "Continue" }));
   fireEvent.click(view.getByRole("button", { name: "Open menu" }));
   expect(view.getByRole("heading", { name: "You found your launchpad" })).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Continue" }));
-  expect(view.getByRole("heading", { name: "You’re all set" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Keep climbing, even offline" })).toBeTruthy();
 });
 
-test("guests can skip and replay from Settings without saving an unfinished unit choice", () => {
+test("guests can skip and replay the desktop tour from Settings", () => {
   desktop = true;
   userId = null;
   useStore.getState().setSyncUser(null);
   const view = render(<App />);
-  fireEvent.click(view.getByRole("button", { name: "Continue" }));
-  fireEvent.click(view.getByRole("radio", { name: "Pounds (lb)" }));
+  fireEvent.click(view.getByRole("button", { name: "Push day" }));
   fireEvent.click(view.getByRole("button", { name: "Skip onboarding" }));
-  expect(useStore.getState().weightUnit).toBe("kg");
-  expect(browser.localStorage.getItem(getOnboardingStorageKey("guest"))).toBe("complete");
+  expect(browser.localStorage.getItem(getOnboardingStorageKey("guest", "desktop"))).toBe("complete");
 
   pathname = "/settings";
   view.rerender(<App><Settings /></App>);
   fireEvent.click(view.getByRole("button", { name: "Replay onboarding" }));
-  expect(view.getByRole("heading", { name: "Welcome to Gym Ladder" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Skip onboarding" }));
   expect(view.getByRole("heading", { name: "Settings" })).toBeTruthy();
 });
 
 test("completion from the original installed tour is still scoped to the current account", () => {
+  standalone = true;
   browser.localStorage.setItem(`gym-ladder-pwa-onboarding-1:${userId}`, "complete");
   const view = render(<App />);
   expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
+  act(() => {
+    desktop = true;
+    desktopMode.dispatchEvent(new browser.Event("change"));
+  });
+  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
+  act(() => {
+    desktop = false;
+    desktopMode.dispatchEvent(new browser.Event("change"));
+  });
 
   userId = `other-${testId}`;
   act(() => useStore.getState().setSyncUser(userId));
   expect(view.getByRole("heading", { name: "Welcome to Gym Ladder" })).toBeTruthy();
 });
 
-test("returning users with workouts keep their normal Home screen", () => {
+test("returning desktop users with workouts keep their normal Home screen", () => {
+  desktop = true;
   useStore.getState().addWorkout({ id: "workout-1", name: "Push day", exercises: [] });
   const view = render(<App />);
   expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
 });
 
-test("onboarding waits for local store hydration and initial sync", () => {
+test("desktop onboarding waits for local store hydration and initial sync", () => {
+  desktop = true;
   hydrated = false;
   useStore.getState().setSyncUser(null);
   const view = render(<App />);
@@ -234,15 +256,16 @@ test("onboarding waits for local store hydration and initial sync", () => {
   expect(view.getByRole("heading", { name: "Workouts" })).toBeTruthy();
 
   act(() => useStore.getState().setSyncUser(userId));
-  expect(view.getByRole("heading", { name: "Welcome to Gym Ladder" })).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Open a workout" })).toBeTruthy();
 });
 
 test.each(["/login", "/w/push-day", "/e/bench-press", "/settings"])(
-  "onboarding leaves %s available on first visit",
+  "desktop onboarding leaves %s available on first visit",
   (route) => {
+    desktop = true;
     pathname = route;
     const view = render(<App />);
-    expect(view.queryByRole("heading", { name: "Welcome to Gym Ladder" })).toBeNull();
+    expect(view.queryByRole("heading", { name: "Open a workout" })).toBeNull();
   },
 );
 
@@ -262,10 +285,11 @@ test("going offline starts the tour for the saved account while the session is p
     browser.dispatchEvent(new browser.Event("offline"));
   });
   fireEvent.click(view.getByRole("button", { name: "Skip onboarding" }));
-  expect(browser.localStorage.getItem(getOnboardingStorageKey(savedUserId))).toBe("complete");
+  expect(browser.localStorage.getItem(getOnboardingStorageKey(savedUserId, "pwa"))).toBe("complete");
 });
 
 test("storage failures still allow completion for the rest of the visit", () => {
+  desktop = true;
   const storage = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,

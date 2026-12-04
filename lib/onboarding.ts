@@ -1,13 +1,14 @@
 const completedThisVisit = new Set<string>();
 const listeners = new Set<() => void>();
 
-export function getOnboardingStorageKey(userId: string) {
-  // Keep the installed tour's completion records when onboarding expands to browsers.
-  return `gym-ladder-pwa-onboarding-1:${userId}`;
+export type OnboardingTour = "desktop" | "pwa";
+
+export function getOnboardingStorageKey(userId: string, tour: OnboardingTour) {
+  return `gym-ladder-${tour}-onboarding-1:${userId}`;
 }
 
-export function hasCompletedOnboarding(userId: string) {
-  const key = getOnboardingStorageKey(userId);
+export function hasCompletedOnboarding(userId: string, tour: OnboardingTour) {
+  const key = getOnboardingStorageKey(userId, tour);
   if (completedThisVisit.has(key)) return true;
   try {
     return localStorage.getItem(key) === "complete";
@@ -16,8 +17,8 @@ export function hasCompletedOnboarding(userId: string) {
   }
 }
 
-export function completeOnboarding(userId: string) {
-  const key = getOnboardingStorageKey(userId);
+export function completeOnboarding(userId: string, tour: OnboardingTour) {
+  const key = getOnboardingStorageKey(userId, tour);
   completedThisVisit.add(key);
   try {
     localStorage.setItem(key, "complete");

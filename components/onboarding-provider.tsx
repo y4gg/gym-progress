@@ -2,8 +2,10 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useAppPathname } from "@/components/app-navigation";
+import { DesktopOnboarding } from "@/components/desktop-onboarding";
 import { OnboardingContext } from "@/components/onboarding-context";
-import { Onboarding } from "@/components/onboarding";
+import { useStandalonePwa } from "@/components/pwa-install-button";
+import { PwaOnboarding } from "@/components/pwa-onboarding";
 import { authClient } from "@/lib/auth-client";
 import { useStore } from "@/lib/store";
 import { useStoreHydrated } from "@/lib/use-store-hydrated";
@@ -11,9 +13,17 @@ import {
   completeOnboarding,
   hasCompletedOnboarding,
   subscribeToOnboarding,
+  type OnboardingTour,
 } from "@/lib/onboarding";
 
 const serverSnapshot = () => true;
+const desktopQuery = "(min-width: 64rem)";
+
+function subscribeToDesktop(listener: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
 
 function subscribeToConnection(listener: () => void) {
   window.addEventListener("online", listener);
@@ -34,6 +44,13 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   );
   const accountId = session.data?.user.id;
   const userId = accountId ?? savedUserId ?? "guest";
+  const desktop = useSyncExternalStore(
+    subscribeToDesktop,
+    () => window.matchMedia(desktopQuery).matches,
+    () => false,
+  );
+  const standalone = useStandalonePwa();
+  const tour = desktop ? "desktop" : standalone ? "pwa" : null;
   const online = useSyncExternalStore(
     subscribeToConnection,
     () => navigator.onLine,
@@ -41,28 +58,31 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   );
   const completed = useSyncExternalStore(
     subscribeToOnboarding,
-    () => hasCompletedOnboarding(userId),
+    () => !tour || hasCompletedOnboarding(userId, tour),
     serverSnapshot,
   );
-  const [replaying, setReplaying] = useState(false);
+  const [replayTour, setReplayTour] = useState<OnboardingTour | null>(null);
+  const isHome = pathname === "/" || pathname === "/offline";
+  const sessionReady = !online || !session.isPending;
   // Initial sync populates the workouts before assigning the store to the account.
-  const profileReady =
-    !online || (!session.isPending && (!accountId || accountId === savedUserId));
+  const profileReady = !online || !accountId || accountId === savedUserId;
   const showAutomatically =
     hydrated &&
     !completed &&
-    !hasTrainingData &&
-    (pathname === "/" || pathname === "/offline") &&
-    profileReady;
+    sessionReady &&
+    (desktop
+      ? isHome && profileReady && !hasTrainingData
+      : isHome || /^\/(w|e)\//.test(pathname));
+  const Tour = desktop ? DesktopOnboarding : PwaOnboarding;
 
   return (
-    <OnboardingContext.Provider value={hydrated ? () => setReplaying(true) : null}>
-      {replaying || showAutomatically ? (
-        <Onboarding
+    <OnboardingContext.Provider value={hydrated && tour ? () => setReplayTour(tour) : null}>
+      {tour && (replayTour === tour || showAutomatically) ? (
+        <Tour
           key={userId}
           onComplete={() => {
-            completeOnboarding(userId);
-            setReplaying(false);
+            completeOnboarding(userId, tour);
+            setReplayTour(null);
           }}
         />
       ) : (

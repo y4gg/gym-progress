@@ -38,6 +38,7 @@ function subscribeToDisplayMode(listener: () => void) {
 }
 
 const InstallContext = createContext({
+  standalone: false,
   installed: false,
   installing: false,
   instructions: null as string | null,
@@ -104,6 +105,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   return (
     <InstallContext.Provider
       value={{
+        standalone,
         installed: standalone || installed,
         installing,
         instructions,
@@ -113,6 +115,10 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       {children}
     </InstallContext.Provider>
   );
+}
+
+export function useStandalonePwa() {
+  return useContext(InstallContext).standalone;
 }
 
 export function PwaInstallButton() {
