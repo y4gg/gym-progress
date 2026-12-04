@@ -1,5 +1,4 @@
 :root {
-  --canvas-plane: #d3dae5;
   --glass: #f6f8fc;
   --glass-edge: #52647e38;
   --glass-rim: #fff;
@@ -10,7 +9,6 @@
 }
 
 .dark {
-  --canvas-plane: #212a39;
   --glass: #272d3a;
   --glass-edge: #d3e2ff24;
   --glass-rim: #e6edff38;

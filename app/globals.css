@@ -118,16 +118,6 @@
   }
   body {
     @apply text-foreground;
-    isolation: isolate;
-  }
-  body::before {
-    position: fixed;
-    z-index: -1;
-    inset: 0;
-    background-color: var(--canvas-plane);
-    clip-path: polygon(65% 0, 100% 0, 100% 48%, 34% 100%, 0 100%, 0 66%);
-    pointer-events: none;
-    content: "";
   }
   html {
     @apply bg-background font-sans;
