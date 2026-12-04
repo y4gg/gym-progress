@@ -12,7 +12,8 @@ import { AppNavigation } from "@/components/app-navigation";
 import { AppScreen } from "@/components/offline-app";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { PageTransition } from "@/components/page-transition";
-import { PwaOnboardingProvider } from "@/components/pwa-onboarding-provider";
+import { OnboardingProvider } from "@/components/onboarding-provider";
+import { PwaInstallProvider } from "@/components/pwa-install-button";
 
 const barlowSemiCondensed = Barlow_Semi_Condensed({
   weight: ["400", "500", "600", "700"],
@@ -63,14 +64,16 @@ export default function RootLayout({
             <ServiceWorkerRegistration />
             <Suspense fallback={null}>
               <AutoSignIn />
-              <PwaOnboardingProvider>
-                <div className="min-w-0 flex-1 lg:pl-72">
-                  <PageTransition>
-                    <AppScreen>{children}</AppScreen>
-                  </PageTransition>
-                </div>
-                <AppNavbar />
-              </PwaOnboardingProvider>
+              <PwaInstallProvider>
+                <OnboardingProvider>
+                  <div className="min-w-0 flex-1 lg:pl-72">
+                    <PageTransition>
+                      <AppScreen>{children}</AppScreen>
+                    </PageTransition>
+                  </div>
+                  <AppNavbar />
+                </OnboardingProvider>
+              </PwaInstallProvider>
             </Suspense>
           </AppNavigation>
           <Toaster />

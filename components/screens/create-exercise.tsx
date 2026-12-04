@@ -17,6 +17,7 @@ import { toKilograms, weightInputValue } from "@/lib/weight-units";
 import { AdvancedExerciseOptionsDialog } from "@/components/advanced-exercise-options-dialog";
 import { WorkoutIconPicker } from "@/components/workout-icon-picker";
 import { normalizeWorkoutIcon } from "@/lib/workout-icons";
+import { useDesktopOnboarding } from "@/components/onboarding-context";
 
 export default function CreateExercisePage({ id }: { id: string }) {
   const hydrated = useStoreHydrated();
@@ -27,6 +28,7 @@ export default function CreateExercisePage({ id }: { id: string }) {
 
 function CreateExerciseForm({ id }: { id: string }) {
   const router = useAppRouter();
+  const onboarding = useDesktopOnboarding();
   const workout = useStore((state) => state.getWorkoutById(id));
   const weightUnit = useStore((state) => state.weightUnit);
   const [stepInput, setStepInput] = useState<string | null>(null);
@@ -50,6 +52,7 @@ function CreateExerciseForm({ id }: { id: string }) {
       return;
     }
     useStore.getState().addExercise({ ...newExercise, ...result.data });
+    if (onboarding?.step === "exercise-form") onboarding.onExerciseCreated(newExercise.id);
     router.push(`/w/${workout.id}`);
     toast.success("Exercise created successfully!");
   };
@@ -60,6 +63,7 @@ function CreateExerciseForm({ id }: { id: string }) {
       <form
         className="gym-panel gym-hero flex flex-col gap-4"
         id="create-exercise-form"
+        data-onboarding-target="exercise-form"
         onSubmit={(event) => {
           event.preventDefault();
           handleCreateExercise();

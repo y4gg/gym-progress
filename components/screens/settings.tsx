@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { AppLink } from "@/components/app-navigation";
-import { usePwaOnboarding } from "@/components/pwa-context";
+import { useReplayOnboarding } from "@/components/onboarding-context";
 import { PwaInstallButton } from "@/components/pwa-install-button";
 import { SettingsLayout } from "@/components/settings-layout";
 import { SyncStatus } from "@/components/sync-status";
@@ -44,7 +44,7 @@ function useHasAccount() {
 
 export default function Settings() {
   const hasAccount = useHasAccount();
-  const { canReplay, replay } = usePwaOnboarding();
+  const replayOnboarding = useReplayOnboarding();
   const { theme } = useTheme();
   const { sets, step } = useStore((state) => state.trainingDefaults);
   const weightUnit = useStore((state) => state.weightUnit);
@@ -120,16 +120,16 @@ export default function Settings() {
 
       <section
         aria-labelledby="other-settings"
-        className="space-y-3 border-t border-border pt-5 not-has-[button]:hidden lg:hidden"
+        className="space-y-3 border-t border-border pt-5 not-has-[button]:hidden"
       >
         <h2 id="other-settings" className="text-base font-semibold">Other</h2>
         <PwaInstallButton />
-        {canReplay && (
+        {replayOnboarding && (
           <Button
             type="button"
             variant="outline"
             className="min-h-12 w-full"
-            onClick={replay}
+            onClick={replayOnboarding}
           >
             <RotateCcw aria-hidden="true" />
             Replay onboarding

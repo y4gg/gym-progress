@@ -29,6 +29,7 @@ import { EditExerciseDialog } from "@/components/edit-exercise-dialog";
 import { toast } from "sonner";
 import { WorkoutIcon } from "@/components/workout-icon";
 import { EmptyState } from "@/components/empty-state";
+import { useDesktopOnboarding } from "@/components/onboarding-context";
 
 type SortableExerciseRowProps = {
   exercise: Exercise;
@@ -80,6 +81,7 @@ export default function WorkoutOverview({ id }: { id: string }) {
 
 function WorkoutScreen({ id }: { id: string }) {
   const hydrated = useStoreHydrated();
+  const onboarding = useDesktopOnboarding();
   const workout = useStore((state) => state.getWorkoutById(id));
   const reorderWorkoutExercises = useStore(
     (state) => state.reorderWorkoutExercises,
@@ -158,7 +160,7 @@ function WorkoutScreen({ id }: { id: string }) {
         </h1>
         {!sorting && (
           <Button asChild>
-            <Link href={`/w/${workout.id}/create`}>
+            <Link href={`/w/${workout.id}/create`} data-onboarding-target="create-exercise">
               <Plus aria-hidden="true" />
               Create exercise
             </Link>
@@ -213,6 +215,7 @@ function WorkoutScreen({ id }: { id: string }) {
               <Link
                 className="gym-row-link gym-focus flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-xl font-semibold"
                 href={`/e/${exercise.id}`}
+                data-onboarding-target={onboarding?.exerciseId === exercise.id ? "open-exercise" : undefined}
               >
                 <span className="gym-icon-tile size-10">
                   <WorkoutIcon name={exercise.icon} className="size-5" />

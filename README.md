@@ -18,7 +18,7 @@ This project was started before I even knew about stardance, aswell with a goal 
 4. Weight incrase suggestions
 5. Wight & Set logging
 6. Offline workout tracking
-7. Installable PWA with a guided first-launch tour
+7. Installable PWA and interactive desktop onboarding
 8. Choose a muscle-group icon (arms, legs, chest, back, and more) for each workout and exercise
 
 Workout icons appear on Home and in the workout menu, save offline, and sync
@@ -31,11 +31,12 @@ exercises default to the dumbbell.
 
 Choose **Install Gym Ladder** from **Settings** in the menu. Supported browsers show a
 native install prompt; iPhone and iPad users get Safari Home Screen instructions.
-Launch the installed app to see the welcome, swipe-menu tutorial, and offline
-tracking introduction. The tour works without an account, can be skipped, and
-remembers completion per account on this device. **Replay onboarding** in
-Settings opens it again within the installed app. Onboarding is not available
-in a regular browser.
+On desktop, Home guides new profiles through creating a workout and adding an
+exercise. The tour highlights the controls on each screen and advances as you
+use them. The installed mobile app opens a swipe-menu and offline tracking
+tutorial. In either experience, you can skip onboarding or choose **Replay
+onboarding** in Settings. Gym Ladder remembers each tour's completion per
+profile on this device.
 
 Run `bun run test:pwa` to check onboarding and installation behavior. For actual
 installation and offline testing, use a production build over HTTPS or localhost.

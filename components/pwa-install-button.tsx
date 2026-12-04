@@ -11,7 +11,6 @@ import {
 } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { isStandalonePwa, subscribeToDisplayMode } from "@/lib/pwa-onboarding";
 
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;
@@ -19,7 +18,27 @@ type InstallPrompt = Event & {
 };
 
 const serverStandalone = () => false;
+const displayModeQuery = "(display-mode: standalone)";
+
+function isStandalonePwa() {
+  return (
+    window.matchMedia(displayModeQuery).matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
+function subscribeToDisplayMode(listener: () => void) {
+  const media = window.matchMedia(displayModeQuery);
+  media.addEventListener("change", listener);
+  window.addEventListener("pageshow", listener);
+  return () => {
+    media.removeEventListener("change", listener);
+    window.removeEventListener("pageshow", listener);
+  };
+}
+
 const InstallContext = createContext({
+  standalone: false,
   installed: false,
   installing: false,
   instructions: null as string | null,
@@ -86,6 +105,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   return (
     <InstallContext.Provider
       value={{
+        standalone,
         installed: standalone || installed,
         installing,
         instructions,
@@ -95,6 +115,10 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
       {children}
     </InstallContext.Provider>
   );
+}
+
+export function useStandalonePwa() {
+  return useContext(InstallContext).standalone;
 }
 
 export function PwaInstallButton() {

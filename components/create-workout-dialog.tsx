@@ -4,6 +4,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -19,6 +20,7 @@ import { workoutFieldsSchema } from "@/lib/workout-validation";
 import { toast } from "sonner";
 import { WorkoutIconPicker } from "@/components/workout-icon-picker";
 import { DEFAULT_WORKOUT_ICON, type WorkoutIconName } from "@/lib/workout-icons";
+import { useDesktopOnboarding } from "@/components/onboarding-context";
 
 export function CreateWorkoutDialog({
   trigger,
@@ -31,6 +33,8 @@ export function CreateWorkoutDialog({
     useState<WorkoutIconName>(DEFAULT_WORKOUT_ICON);
 
   const addWorkout = useStore((state) => state.addWorkout);
+  const onboarding = useDesktopOnboarding();
+  const guided = onboarding?.step === "create-workout";
 
   const handleCreateWorkout = () => {
     const result = workoutFieldsSchema.safeParse({
@@ -43,6 +47,7 @@ export function CreateWorkoutDialog({
     }
     const id = createId();
     addWorkout({ id, ...result.data, exercises: [] });
+    if (guided) onboarding.onWorkoutCreated(id);
     setWorkoutName("");
     setWorkoutIcon(DEFAULT_WORKOUT_ICON);
     setOpen(false);
@@ -56,6 +61,11 @@ export function CreateWorkoutDialog({
           <DialogTitle className="pr-8 text-2xl font-bold">
             New workout
           </DialogTitle>
+          {guided && (
+            <DialogDescription>
+              Give your workout a name, choose an icon, then select Create.
+            </DialogDescription>
+          )}
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Label htmlFor="workout-name" className="sr-only">
@@ -89,6 +99,11 @@ export function CreateWorkoutDialog({
             Create
           </Button>
         </DialogFooter>
+        {guided && (
+          <Button type="button" variant="ghost" className="justify-self-end" onClick={onboarding.finish}>
+            Skip onboarding
+          </Button>
+        )}
       </DialogContent>
     </Dialog>
   );
