@@ -62,7 +62,7 @@ export default function RootLayout({
             <ServiceWorkerRegistration />
             <Suspense fallback={null}>
               <PwaOnboardingProvider>
-                <div className="min-w-0 flex-1 lg:pl-72">
+                <div className="min-w-0 flex-1 lg:pl-(--sidebar-width)">
                   <PageTransition>
                     <AppScreen>{children}</AppScreen>
                   </PageTransition>

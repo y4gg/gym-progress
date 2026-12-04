@@ -67,7 +67,7 @@ function CreateExerciseForm({ id }: { id: string }) {
       >
         <Input
           aria-label="Exercise name"
-          className="gym-well h-16 px-5 text-center text-2xl font-semibold"
+          className="h-11 px-3"
           placeholder="Exercise name"
           value={newExercise.name}
           onChange={(e) =>
@@ -85,7 +85,7 @@ function CreateExerciseForm({ id }: { id: string }) {
           <Input
             aria-label="Weight"
             aria-describedby="starting-weight-unit"
-            className="gym-well h-16 px-5 pr-14 text-center text-2xl font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            className="gym-number h-12 px-3 pr-9 text-xl font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             inputMode="decimal"
             min={0}
             onChange={(e) =>
@@ -99,14 +99,14 @@ function CreateExerciseForm({ id }: { id: string }) {
             type="number"
             value={weightInputValue(newExercise.weight, weightUnit)}
           />
-          <span id="starting-weight-unit" className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-2xl font-semibold text-muted-foreground">
+          <span id="starting-weight-unit" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-muted-foreground">
             {weightUnit}
           </span>
         </div>
 
         <Textarea
           aria-label="Notes"
-          className="gym-well min-h-32 resize-none px-4 py-4 text-lg"
+          className="min-h-20 resize-none px-3 py-2"
           placeholder="Notes"
           value={newExercise.notes}
           onChange={(e) =>
@@ -117,7 +117,7 @@ function CreateExerciseForm({ id }: { id: string }) {
         <div className="gym-stepper">
           <Button
             aria-label="Increase sets"
-            className="gym-secondary h-16"
+            className="h-12"
             onClick={() =>
               setNewExercise({
                 ...newExercise,
@@ -125,14 +125,14 @@ function CreateExerciseForm({ id }: { id: string }) {
               })
             }
             type="button"
-            variant="outline"
+            variant="secondary"
           >
-            <Plus className="size-8" />
+            <Plus className="size-6" />
           </Button>
           <div className="relative">
             <Input
               aria-label="Sets"
-              className="gym-well h-16 px-4 pr-14 text-center text-2xl font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="gym-number h-12 px-3 pr-10 text-xl font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               min={1}
               onChange={(e) => {
                 setNewExercise({
@@ -144,13 +144,13 @@ function CreateExerciseForm({ id }: { id: string }) {
               type="number"
               value={newExercise.sets}
             />
-            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-lg font-semibold text-muted-foreground">
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-medium text-muted-foreground">
               sets
             </span>
           </div>
           <Button
             aria-label="Decrease sets"
-            className="gym-secondary h-16"
+            className="h-12"
             disabled={newExercise.sets <= 1}
             onClick={() =>
               setNewExercise({
@@ -159,9 +159,9 @@ function CreateExerciseForm({ id }: { id: string }) {
               })
             }
             type="button"
-            variant="outline"
+            variant="secondary"
           >
-            <Minus className="size-8" />
+            <Minus className="size-6" />
           </Button>
         </div>
 
@@ -173,7 +173,7 @@ function CreateExerciseForm({ id }: { id: string }) {
           weightUnit={weightUnit}
         />
 
-        <Button className="gym-action h-16 text-xl font-semibold" type="submit">
+        <Button type="submit">
           Create Exercise
         </Button>
       </form>

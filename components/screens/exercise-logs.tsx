@@ -170,20 +170,20 @@ function ExerciseLogsView({
   return (
     <main
       className={cn(
-        "mx-auto w-full max-w-md px-6 py-9 pb-32 lg:max-w-3xl",
+        "gym-page max-w-md lg:max-w-3xl",
         hasLogs &&
-          "max-lg:pb-[calc(var(--bottom-nav-inset)+var(--bottom-nav-height)+5.25rem)]",
+          "pb-[calc(var(--bottom-nav-inset)+var(--bottom-nav-height)+var(--page-action-size)+2*var(--bottom-control-gap)+3.5rem)] lg:pb-24",
       )}
     >
       <BackLink href={`/e/${exerciseId}`}>Back to exercise</BackLink>
-      <h1 className="mb-6 truncate text-center text-3xl font-bold">Logs</h1>
+      <h1 className="gym-page-title my-3">Logs</h1>
 
       {!hasLogs ? (
-        <p className="py-16 text-center text-lg font-medium text-muted-foreground">
+        <p className="gym-panel p-6 text-center text-muted-foreground">
           No logs yet.
         </p>
       ) : (
-        <div className="divide-y">
+        <div className="gym-panel divide-y px-3">
           {groupedLogs.map((group) => (
             <details key={group.dateLabel} open={selectMode ? true : undefined}>
               <summary className="cursor-pointer list-none rounded-sm focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
@@ -233,17 +233,17 @@ function ExerciseLogsView({
       )}
 
       {hasLogs ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-inset)+var(--bottom-nav-height)+var(--page-action-size)+2*var(--bottom-control-gap))] z-40 flex justify-center px-6 lg:left-72 lg:bottom-6">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-inset)+var(--bottom-nav-height)+var(--page-action-size)+2*var(--bottom-control-gap))] z-40 flex justify-center px-4 lg:bottom-6 lg:left-(--sidebar-width)">
           {selectMode && selectedCount > 0 ? (
-            <div className="grid w-full max-w-sm grid-cols-2 gap-2 rounded-xl border border-border bg-background/95 p-2 shadow-lg backdrop-blur-md">
+            <div className="gym-panel grid w-full max-w-sm grid-cols-2 gap-2 p-2">
               <DeleteDialog
                 description="This permanently deletes the selected set logs."
                 element={
                   <Button
-                    className="h-12 text-base font-semibold"
+                    className="font-semibold"
                     variant="destructive"
                   >
-                    <Trash2 className="size-6" />
+                    <Trash2 />
                     <span>Delete selected</span>
                   </Button>
                 }
@@ -251,34 +251,34 @@ function ExerciseLogsView({
                 title="Delete logs?"
               />
               <Button
-                className="h-12 text-base font-semibold"
+                className="font-semibold"
                 onClick={clearSelection}
                 type="button"
                 variant="outline"
               >
-                <X className="size-6" />
+                <X />
                 <span>Clear</span>
               </Button>
             </div>
           ) : selectMode ? (
             <Button
               asChild
-              className="h-16 w-full max-w-sm text-base font-semibold shadow-lg"
+              className="w-full max-w-sm font-semibold shadow-md"
               variant="outline"
             >
               <Link href={`/e/${exerciseId}/logs`}>
-                <X className="size-6" />
+                <X />
                 <span>Cancel</span>
               </Link>
             </Button>
           ) : (
             <Button
               asChild
-              className="h-16 w-full max-w-sm text-base font-semibold shadow-lg"
+              className="w-full max-w-sm font-semibold shadow-md"
               variant="secondary"
             >
               <Link href={`/e/${exerciseId}/logs?select=1`}>
-                <CheckSquare className="size-6" />
+                <CheckSquare />
                 <span>Select</span>
               </Link>
             </Button>

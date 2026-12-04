@@ -203,12 +203,12 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
     <main className="gym-page gym-page-narrow flex flex-col gap-4">
       <BackLink href={`/w/${workout.id}`}>Back to workout</BackLink>
       <section className="gym-panel gym-hero flex flex-col gap-4">
-        <header className="border-b pb-4">
+        <header className="border-b pb-3">
           <div className="min-w-0">
             <p className="truncate text-sm text-muted-foreground">{workout.name}</p>
             <h1 className="gym-page-title flex min-w-0 items-center gap-3">
-              <span className="gym-icon-tile size-12" data-workout-icon={exercise.icon}>
-                <WorkoutIcon name={exercise.icon} className="size-7" />
+              <span className="gym-icon-tile size-9" data-workout-icon={exercise.icon}>
+                <WorkoutIcon name={exercise.icon} className="size-5" />
               </span>
               <span className="truncate">{exercise.name}</span>
             </h1>
@@ -220,7 +220,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <div className="gym-stepper">
             <Button
               aria-label="Decrease weight"
-              className="h-14"
+              className="h-12"
               disabled={exercise.weight <= 0}
               onClick={() => {
                 editExercise({
@@ -236,7 +236,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
             <div className="relative min-w-0">
               <Input
                 aria-describedby="exercise-weight-unit"
-                className="gym-number h-14 px-2 pr-9 text-center text-2xl font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="gym-number h-12 px-2 pr-9 text-center text-xl font-semibold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 id="exercise-weight"
                 inputMode="decimal"
                 min={0}
@@ -257,7 +257,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
             </div>
             <Button
               aria-label="Increase weight"
-              className="h-14"
+              className="h-12"
               disabled={!canIncreaseWeight}
               onClick={() => editExercise({ ...exercise, weight: suggestedWeight })}
               type="button"
@@ -278,7 +278,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
             <Button
               aria-label="Previous set"
-              className="h-14"
+              className="h-12"
               onClick={previousSet}
               type="button"
               variant="secondary"
@@ -289,7 +289,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
             <Input
               aria-label="Current set"
               aria-describedby="exercise-set-total"
-              className="gym-number h-14 px-1 text-center text-2xl font-semibold disabled:opacity-100 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="gym-number h-12 px-1 text-center text-xl font-semibold disabled:opacity-100 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               disabled
               id="exercise-set"
               max={exercise.sets}
@@ -299,7 +299,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
             />
             <Button
               aria-label="Next set"
-              className="h-14 gap-1.5 px-3 text-base font-semibold"
+              className="h-12 gap-1.5 px-3 font-semibold"
               onClick={handleNextSet}
               type="button"
             >
@@ -313,7 +313,7 @@ function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <label className="mb-2 block font-medium" htmlFor="exercise-notes">Notes</label>
           <Textarea
             id="exercise-notes"
-            className="min-h-24 px-3 py-2"
+            className="min-h-20 px-3 py-2"
             onChange={(e) => editExercise({ ...exercise, notes: e.target.value })}
             value={exercise.notes}
           />

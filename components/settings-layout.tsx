@@ -14,10 +14,10 @@ export function SettingsLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 pt-8 pb-28 sm:px-8 lg:pt-14 lg:pb-12">
-      <div className="grid gap-7 sm:gap-8">
+    <main className="gym-page max-w-2xl">
+      <div className="grid gap-4">
         <header className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h1 className="text-[2rem] leading-[1.08] font-bold tracking-[-0.055em] sm:text-[2.5rem]">
+          <h1 className="gym-page-title">
             {title}
           </h1>
           {back && (

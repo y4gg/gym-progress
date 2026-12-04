@@ -84,10 +84,10 @@ function TrendChart({
   return (
     <>
       <div
-        className="mt-6 flex items-end justify-between gap-3"
+        className="mt-4 flex items-end justify-between gap-3"
         aria-live="polite"
       >
-        <p className="text-3xl font-bold tabular-nums">
+        <p className="text-2xl font-semibold tabular-nums">
           {formatMetric(selected[metric], metric, weightUnit)}{" "}
           <span className="text-sm font-medium text-muted-foreground">
             {unit}
@@ -218,28 +218,28 @@ export default function ExerciseHistoryPage({
     0,
   );
   return (
-    <main className="mx-auto w-full max-w-md px-6 py-9 pb-32 lg:max-w-3xl lg:pb-10">
+    <main className="gym-page max-w-md lg:max-w-3xl">
       <BackLink href={`/e/${exercise.id}`}>Back to exercise</BackLink>
-      <header className="mb-7 text-center">
-        <h1 className="text-3xl font-bold">History</h1>
-        <p className="mt-3 truncate text-xl font-semibold">{exercise.name}</p>
+      <header className="my-3">
+        <h1 className="gym-page-title">History</h1>
+        <p className="mt-1 truncate text-sm text-muted-foreground">{exercise.name}</p>
       </header>
       {sessions.length === 0 ? (
-        <section className="rounded-xl border border-dashed px-6 py-14 text-center">
-          <Activity className="mx-auto mb-4 size-8 text-muted-foreground" />
-          <h2 className="text-xl font-semibold">Your progress starts here</h2>
+        <section className="gym-panel p-6 text-center">
+          <Activity className="mx-auto mb-3 size-6 text-muted-foreground" />
+          <h2 className="text-lg font-semibold">No sets logged yet</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Log your sets to see your weight, reps and training volume over
             time.
           </p>
-          <Button asChild className="mt-6">
+          <Button asChild className="mt-4">
             <Link href={`/e/${exerciseId}`}>Log a set</Link>
           </Button>
         </section>
       ) : (
         <>
           <div
-            className="mb-5 flex rounded-lg bg-muted p-1"
+            className="mb-4 flex rounded-lg bg-muted p-1"
             aria-label="History period"
           >
             {ranges.map((range) => (
@@ -258,8 +258,8 @@ export default function ExerciseHistoryPage({
               </button>
             ))}
           </div>
-          <section>
-            <div className="flex gap-2" aria-label="Progress metric">
+          <section className="gym-panel p-4">
+            <div className="flex flex-wrap gap-2" aria-label="Progress metric">
               {(Object.keys(metrics) as HistoryMetric[])
                 .filter((key) => hasWeight || key === "reps")
                 .map((key) => (
@@ -290,7 +290,7 @@ export default function ExerciseHistoryPage({
             )}
           </section>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <section>
+            <section className="gym-panel p-3">
               <p className="text-xs text-muted-foreground">Change in period</p>
               <p className="mt-2 text-xl font-bold tabular-nums">
                 {visible.length > 1
@@ -298,7 +298,7 @@ export default function ExerciseHistoryPage({
                   : "—"}
               </p>
             </section>
-            <section>
+            <section className="gym-panel p-3">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Trophy className="size-3.5" />
                 All-time best

@@ -53,7 +53,7 @@ export function CreateWorkoutDialog({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="pr-8 text-2xl font-bold">
+          <DialogTitle className="pr-8 text-xl font-semibold">
             New workout
           </DialogTitle>
         </DialogHeader>
@@ -66,7 +66,7 @@ export function CreateWorkoutDialog({
             placeholder="Workout name"
             value={workoutName}
             onChange={(e) => setWorkoutName(e.target.value)}
-            className="h-16 px-5 text-center text-2xl font-semibold"
+            className="h-11 px-3"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -78,14 +78,11 @@ export function CreateWorkoutDialog({
         <WorkoutIconPicker value={workoutIcon} onChange={setWorkoutIcon} />
         <DialogFooter className="grid grid-cols-2 sm:grid-cols-2">
           <DialogClose asChild>
-            <Button className="h-14 text-lg font-semibold" variant="outline">
+            <Button variant="outline">
               Cancel
             </Button>
           </DialogClose>
-          <Button
-            className="h-14 text-lg font-semibold"
-            onClick={handleCreateWorkout}
-          >
+          <Button onClick={handleCreateWorkout}>
             Create
           </Button>
         </DialogFooter>

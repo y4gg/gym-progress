@@ -91,11 +91,7 @@ function YearlyActivity({ weeks }: { weeks: Progress["weeks"] }) {
   return (
     <section className="overview-activity">
       <div className="overview-activity-heading">
-        <div>
-          <h2 className="text-[1.625rem] leading-none font-semibold sm:text-3xl">
-            Gym days
-          </h2>
-        </div>
+        <h2 className="text-xl leading-tight font-semibold">Gym days</h2>
         <p className="overview-year-detail">
           <strong>
             {formatDays(weeks.reduce((total, week) => total + week.trainingDays, 0))}
@@ -225,20 +221,18 @@ function ExerciseProgress({ exercises, hasLogs, weightUnit }: {
   weightUnit: WeightUnit;
 }) {
   return (
-    <section>
-      <header className="mb-4 sm:mb-5">
-        <h2 className="text-3xl leading-none font-semibold sm:text-[2.125rem]">
-          Exercise progress
-        </h2>
+    <section className="gym-panel overflow-hidden">
+      <header className="p-4">
+        <h2 className="text-xl leading-tight font-semibold">Exercise progress</h2>
         {exercises.length > 0 && (
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 max-w-xl text-sm leading-snug text-muted-foreground">
             Heaviest weight or most reps in a set, from your first to latest
             day in this period.
           </p>
         )}
       </header>
       {exercises.length ? (
-        <ul className="divide-y border-y">
+        <ul className="divide-y border-t">
           {exercises.map(({ exercise, workoutName, unit, first, latest }) => {
             const displayUnit = unit === "kg" ? weightUnit : unit;
             const formatValue = (value: number) =>
@@ -251,7 +245,7 @@ function ExerciseProgress({ exercises, hasLogs, weightUnit }: {
               <li key={exercise.id}>
                 <AppLink
                   href={`/e/${exercise.id}/history`}
-                  className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-1 py-3 hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-5 sm:px-3"
+                  className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-2 hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-4"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <span className="overview-exercise-icon hidden size-9 shrink-0 items-center justify-center rounded-lg min-[380px]:flex" aria-hidden>
@@ -294,7 +288,7 @@ function ExerciseProgress({ exercises, hasLogs, weightUnit }: {
           })}
         </ul>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-y py-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
           <p className="text-sm text-muted-foreground">
             {hasLogs
               ? "No exercise progress to show in this period."
@@ -321,13 +315,11 @@ export default function Overview() {
   const progress = buildProgressOverview(workouts, logs, yearWeekCount, now);
 
   return (
-    <main className="overview gym-page mx-auto grid w-full max-w-5xl gap-8 sm:gap-10">
+    <main className="overview gym-page grid max-w-5xl gap-4">
       <header className="flex flex-wrap items-end justify-between gap-x-3 gap-y-4">
         <div>
-          <h1 className="text-5xl leading-[0.95] font-semibold tracking-tight sm:text-[4.5rem]">
-            Overview
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground sm:mt-3 sm:text-base">
+          <h1 className="gym-page-title">Overview</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Past year, {date.formatRange(progress.weeks[0].start, now)}
           </p>
         </div>

@@ -176,7 +176,7 @@ function WorkoutScreen({ id }: { id: string }) {
               items={orderedExerciseIds}
               strategy={verticalListSortingStrategy}
             >
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3">
                 {draftExercises.map((exercise) => (
                   <SortableExerciseRow exercise={exercise} key={exercise.id} />
                 ))}
@@ -185,7 +185,7 @@ function WorkoutScreen({ id }: { id: string }) {
           </DndContext>
           <div className="grid grid-cols-2 gap-2 pt-1">
             <Button
-              className="h-14 text-lg font-semibold"
+              className="font-semibold"
               onClick={handleSortCancel}
               type="button"
               variant="outline"
@@ -193,7 +193,7 @@ function WorkoutScreen({ id }: { id: string }) {
               Cancel
             </Button>
             <Button
-              className="h-14 text-lg font-semibold"
+              className="font-semibold"
               onClick={handleSortDone}
               type="button"
             >
@@ -205,17 +205,17 @@ function WorkoutScreen({ id }: { id: string }) {
         <>
           {exercises.length === 0 && (
             <div className="gym-panel">
-              <EmptyState icon={<Dumbbell className="size-8" />} title="No exercises yet" />
+              <EmptyState icon={<Dumbbell className="size-6" />} title="No exercises yet" />
             </div>
           )}
           {exercises.map((exercise) => (
-            <div className="gym-row flex min-h-18 items-center gap-1 p-2" key={exercise.id}>
+            <div className="gym-row flex items-center gap-1 p-1.5" key={exercise.id}>
               <Link
-                className="gym-row-link gym-focus flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-xl font-semibold"
+                className="gym-row-link gym-focus flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 text-base font-semibold"
                 href={`/e/${exercise.id}`}
               >
-                <span className="gym-icon-tile size-10">
-                  <WorkoutIcon name={exercise.icon} className="size-5" />
+                <span className="gym-icon-tile size-8">
+                  <WorkoutIcon name={exercise.icon} className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{exercise.name}</span>
                 <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -236,7 +236,7 @@ function WorkoutScreen({ id }: { id: string }) {
             </div>
           ))}
           <Button
-            className="h-12 self-start px-4 text-base font-semibold"
+            className="self-start font-semibold"
             disabled={exercises.length < 2}
             onClick={handleSortStart}
             type="button"

@@ -35,7 +35,7 @@ type NavLinkProps = {
 };
 
 const navItemClassName =
-  "gym-nav-item gym-focus flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-center text-xs font-semibold disabled:pointer-events-none disabled:opacity-50 max-lg:[&>svg]:size-5 lg:flex-none lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-sm";
+  "gym-nav-item gym-focus flex h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-center text-xs font-semibold disabled:pointer-events-none disabled:opacity-50 max-lg:[&>svg]:size-5 lg:flex-none lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-sm";
 
 const pageActionClassName =
   "pointer-events-auto size-(--page-action-size) rounded-xl shadow-lg";
@@ -203,13 +203,13 @@ export function AppNavbar() {
     <>
       <aside
         aria-label="Sidebar"
-        className="gym-dock fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-sidebar-border text-sidebar-foreground lg:flex"
+        className="gym-dock fixed inset-y-0 left-0 z-40 hidden w-(--sidebar-width) flex-col border-r border-sidebar-border text-sidebar-foreground lg:flex"
       >
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 border-b px-5 py-6 text-lg font-bold focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex shrink-0 items-center gap-2 border-b px-4 py-4 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <AppLogo className="size-8 shrink-0" />
+          <AppLogo className="size-7 shrink-0" />
           Gym Ladder
         </Link>
         <NavigationMenu
@@ -225,12 +225,12 @@ export function AppNavbar() {
           className="h-[calc(var(--page-action-size)+var(--bottom-control-gap))] shrink-0 lg:hidden"
         />
       )}
-      <div className="pointer-events-none fixed inset-x-0 bottom-(--bottom-nav-inset) z-50 px-6 lg:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-(--bottom-nav-inset) z-50 px-4 lg:hidden">
         <div className="mx-auto flex w-full max-w-sm flex-col items-end gap-(--bottom-control-gap)">
           {showPageAction && <PageAction pathname={pathname} />}
           <nav
             aria-label="Primary"
-            className="gym-dock pointer-events-auto grid h-(--bottom-nav-height) w-full grid-cols-3 items-center gap-1 rounded-xl border border-border p-1 shadow-lg"
+            className="gym-dock pointer-events-auto grid h-(--bottom-nav-height) w-full grid-cols-3 items-center gap-1 rounded-lg border border-border p-1 shadow-md"
           >
             <NavLink href="/" label="Home" active={pathname === "/"}>
               <Home />

@@ -89,23 +89,13 @@ export function PwaOnboarding({ onComplete }: { onComplete: () => void }) {
       </div>
 
       <div className="my-auto grid gap-4">
-        <header
-          className={cn("gym-panel gym-hero", step === 0 && "gym-hero-with-plate")}
-        >
-          {step === 0 && (
-            <div
-              className="gym-hero-plate -right-16 w-[clamp(11.5rem,48%,15rem)] sm:-right-6"
-              aria-hidden="true"
-            >
-              <AppLogo />
-            </div>
-          )}
+        <header className="gym-panel gym-hero">
           {step === 3 && (
             <span className="gym-icon-tile mb-4 size-12" aria-hidden="true">
               <Check className="size-7" />
             </span>
           )}
-          <div className={cn("space-y-2", step === 0 && "max-w-[min(13rem,65%)]")}>
+          <div className="space-y-2">
             <h1
               ref={heading}
               tabIndex={-1}
